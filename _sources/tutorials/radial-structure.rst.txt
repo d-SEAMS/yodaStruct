@@ -23,9 +23,10 @@ centres in ``r``. For uniform bins, multiply the one-based bin index by
 the bin width to get its outer edge.
 
 Save the two Lua blocks together as ``ion_structure.lua`` and run
-``lua ion_structure.lua``. Use a 4 Å RDF range and eight bins. Each cation
-is :math:`\sqrt{2}` Å from its nearest anion, so the running count in the third
-bin, with outer edge 1.5 Å, is one.
+``lua ion_structure.lua``. Use a 4 Å RDF range and eight bins. Distances
+use the minimum image in the periodic cube. Each cation is :math:`\sqrt{2}` Å
+from its nearest anion, so the running count in the third bin, with
+outer edge 1.5 Å, is one.
 
 .. code:: lua
 
@@ -45,7 +46,9 @@ Recover the cation count from the slab density
 ----------------------------------------------
 
 This profile divides the box into two equal slabs perpendicular to z.
-Multiply each number density by its slab volume and sum the results.
+``rho`` holds the number density of each slab, in Å⁻³. Multiply each
+value by its slab volume in Å³ and sum the results to recover the
+cation count.
 
 .. code:: lua
 
