@@ -87,8 +87,4 @@ module and uses the same bin indexing.
 
 The Fennel example prints the same 1.00 anions per cation at 1.5 Å.
 
-Bibliography
-------------
-
-.. bibliography::
-   :all:
+See the `References <../references.rst>`_ for publications.

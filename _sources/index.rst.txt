@@ -132,6 +132,7 @@ This documentation follows the `Diataxis <https://diataxis.fr/>`_ framework.
    explanation/library-not-cli
    explanation/frontends
    explanation/citation
+   references
 
 .. toctree::
    :maxdepth: 2

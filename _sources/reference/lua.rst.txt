@@ -84,6 +84,15 @@ Public names
 ``hbonds``
     hydrogen-bond adjacency table.
 
+``directed_hbonds``
+    donor, hydrogen and acceptor IDs and geometry.
+
+``hbond_lifetime``
+    streaming lifetime accumulator.
+
+``voronoi``
+    certified periodic cell and image-resolved face geometry.
+
 ``density``
     Cartesian number-density profile.
 
@@ -521,6 +530,49 @@ uses ``opts.cutoff`` (default 3.5) and ``opts.type`` (default 1).
 
 Hands back a nested Lua table. Supplying neither ``path`` nor
 ``h_cloud`` is an error.
+
+``directed_hbonds(cloud, opts)``
+--------------------------------
+
+Read the cloud with ``all = true``. Required ``opts.donor_types`` and
+``opts.acceptor_types`` are integer arrays of heavy-atom species. The
+hydrogen species ``opts.h_type`` defaults to 2. ``cutoff``, ``dist`` and
+``angle`` default to 3.5 angstroms, 2.42 angstroms and 30 degrees.
+Setting ``exclude_same_mol = false`` permits intramolecular bonds.
+The result is an array of tables with persistent atom IDs ``donor``,
+``hydrogen``, ``acceptor``, distances ``d_DA``, ``d_AH``, and angle ``angle``.
+
+``hbond_lifetime(opts)``
+------------------------
+
+Creates a native streaming accumulator. The required options are
+``max_lag`` (saved frames; zero retains all lags) and ``dt`` (time
+between saved frames). ``origin_stride`` defaults to 1 and ``directed``
+defaults to true. The object is collected by Lua.
+
+``lifetime:push(edges)``
+    add an array of tables containing integer
+    ``donor`` and ``acceptor`` IDs. Pass an empty table for an empty frame.
+
+``lifetime:curve()``
+    return arrays ``lag_time``, ``intermittent``,
+    ``continuous``, and ``n_origins`` (eligible origin frames per lag).
+
+`Measure hydrogen-bond geometry and lifetimes <../tutorials/hydrogen-bonds.rst>`_
+shows the trajectory loop and interpretation.
+
+``voronoi(cloud[, opts])``
+--------------------------
+
+Tessellates the selected generators in their periodic box.
+``seed_radius`` is the initial radius in angstrom (zero estimates the
+mean site spacing). The certified result contains ``volumes``,
+``surface_areas``, ``site_offsets``, ``face_areas``, ``neighbours``,
+``shifts``, ``face_offsets``, and ``vertex_offsets``. Neighbour indices
+are one-based; offsets count faces and vertices from zero.
+
+See `Measure periodic Voronoi geometry <../tutorials/voronoi.rst>`_
+for a one-site example and face inspection.
 
 ``density(cloud[, opts])``
 --------------------------

@@ -110,8 +110,9 @@ data-aria-dark="Switch to auto color mode">
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Tutorials</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="read-and-classify.html">Tutorial: Read a dump and classify</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hydrogen-bonds.html">Count hydrogen-bonded water pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hydrogen-bonds.html">Measure hydrogen-bond geometry and lifetimes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="radial-structure.html">Measure ion coordination and density</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voronoi.html">Measure periodic Voronoi geometry</a></li>
 </ul>
 </li>
 </ul>
@@ -130,6 +131,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/library-not-cli.html">The library, not a second CLI</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/frontends.html">Three products</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/citation.html">How to cite</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
 <ul>
@@ -200,11 +202,14 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-even"><td><p><a class="reference external" href="read-and-classify.html">Read a dump and classify</a></p></td>
 <td><p>Load the shipped LAMMPS dump, run CHILL+, and flag HC / DDC cages</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference external" href="hydrogen-bonds.html">Count hydrogen-bonded water pairs</a></p></td>
-<td><p>Read oxygen and hydrogen coordinates and count unique pairs</p></td>
+<tr class="row-odd"><td><p><a class="reference external" href="hydrogen-bonds.html">Measure hydrogen-bond geometry and lifetimes</a></p></td>
+<td><p>Identify donor and acceptor IDs, then measure persistence</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference external" href="radial-structure.html">Measure ion coordination and density</a></p></td>
 <td><p>Compare neighbour counts and slab densities from Lua and Fennel</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="voronoi.html">Measure periodic Voronoi geometry</a></p></td>
+<td><p>Inspect volumes, surface areas and image-resolved faces</p></td>
 </tr>
 </tbody>
 </table>
@@ -212,8 +217,9 @@ data-aria-dark="Switch to auto color mode">
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="read-and-classify.html">Tutorial: Read a dump and classify</a></li>
-<li class="toctree-l1"><a class="reference internal" href="hydrogen-bonds.html">Count hydrogen-bonded water pairs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hydrogen-bonds.html">Measure hydrogen-bond geometry and lifetimes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="radial-structure.html">Measure ion coordination and density</a></li>
+<li class="toctree-l1"><a class="reference internal" href="voronoi.html">Measure periodic Voronoi geometry</a></li>
 </ul>
 </div>
 <p>How-tos solve a goal you already have. Reference names the Lua
@@ -411,7 +417,7 @@ table. Explanation is why this tree is a library.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0b9cbfd2"></script>
+      <script src="../_static/documentation_options.js?v=afe43bcb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>

@@ -125,6 +125,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/library-not-cli.html">The library, not a second CLI</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/frontends.html">Three products</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/citation.html">How to cite</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
 <ul class="current">
@@ -174,6 +175,9 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#seededcageaffiliation-strictrings-strictnlist-permrings-permnlist-ringadjacentcompletion"><code class="docutils literal notranslate"><span class="pre">seededCageAffiliation(strictRings,</span> <span class="pre">strictNList,</span> <span class="pre">permRings,</span> <span class="pre">permNList[,</span> <span class="pre">ringAdjacentCompletion])</span></code></a></li>
 <li><a class="reference internal" href="#worked-example-the-legacy-ring-chain">Worked example: the legacy ring chain</a></li>
 <li><a class="reference internal" href="#hbonds-cloud-opts"><code class="docutils literal notranslate"><span class="pre">hbonds(cloud[,</span> <span class="pre">opts])</span></code></a></li>
+<li><a class="reference internal" href="#directed-hbonds-cloud-opts"><code class="docutils literal notranslate"><span class="pre">directed_hbonds(cloud,</span> <span class="pre">opts)</span></code></a></li>
+<li><a class="reference internal" href="#hbond-lifetime-opts"><code class="docutils literal notranslate"><span class="pre">hbond_lifetime(opts)</span></code></a></li>
+<li><a class="reference internal" href="#voronoi-cloud-opts"><code class="docutils literal notranslate"><span class="pre">voronoi(cloud[,</span> <span class="pre">opts])</span></code></a></li>
 <li><a class="reference internal" href="#density-cloud-opts"><code class="docutils literal notranslate"><span class="pre">density(cloud[,</span> <span class="pre">opts])</span></code></a></li>
 <li><a class="reference internal" href="#site-mapping-table">Site mapping table</a></li>
 <li><a class="reference internal" href="#pairs-cloud-opts"><code class="docutils literal notranslate"><span class="pre">pairs(cloud,</span> <span class="pre">opts)</span></code></a></li>
@@ -273,6 +277,12 @@ Compiled names on <code class="docutils literal notranslate"><span class="pre">d
 <dt><code class="docutils literal notranslate"><span class="pre">shell_ring_census</span></code></dt><dd><p>count rings that intersect a shell.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">hbonds</span></code></dt><dd><p>hydrogen-bond adjacency table.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">directed_hbonds</span></code></dt><dd><p>donor, hydrogen and acceptor IDs and geometry.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hbond_lifetime</span></code></dt><dd><p>streaming lifetime accumulator.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">voronoi</span></code></dt><dd><p>certified periodic cell and image-resolved face geometry.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">density</span></code></dt><dd><p>Cartesian number-density profile.</p>
 </dd>
@@ -642,6 +652,44 @@ when dropped.</p></li>
 <p>Hands back a nested Lua table. Supplying neither <code class="docutils literal notranslate"><span class="pre">path</span></code> nor
 <code class="docutils literal notranslate"><span class="pre">h_cloud</span></code> is an error.</p>
 </section>
+<section id="directed-hbonds-cloud-opts">
+<h2><code class="docutils literal notranslate"><span class="pre">directed_hbonds(cloud,</span> <span class="pre">opts)</span></code><a class="headerlink" href="#directed-hbonds-cloud-opts" title="Link to this heading">#</a></h2>
+<p>Read the cloud with <code class="docutils literal notranslate"><span class="pre">all</span> <span class="pre">=</span> <span class="pre">true</span></code>. Required <code class="docutils literal notranslate"><span class="pre">opts.donor_types</span></code> and
+<code class="docutils literal notranslate"><span class="pre">opts.acceptor_types</span></code> are integer arrays of heavy-atom species. The
+hydrogen species <code class="docutils literal notranslate"><span class="pre">opts.h_type</span></code> defaults to 2. <code class="docutils literal notranslate"><span class="pre">cutoff</span></code>, <code class="docutils literal notranslate"><span class="pre">dist</span></code> and
+<code class="docutils literal notranslate"><span class="pre">angle</span></code> default to 3.5 angstroms, 2.42 angstroms and 30 degrees.
+Setting <code class="docutils literal notranslate"><span class="pre">exclude_same_mol</span> <span class="pre">=</span> <span class="pre">false</span></code> permits intramolecular bonds.
+The result is an array of tables with persistent atom IDs <code class="docutils literal notranslate"><span class="pre">donor</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hydrogen</span></code>, <code class="docutils literal notranslate"><span class="pre">acceptor</span></code>, distances <code class="docutils literal notranslate"><span class="pre">d_DA</span></code>, <code class="docutils literal notranslate"><span class="pre">d_AH</span></code>, and angle <code class="docutils literal notranslate"><span class="pre">angle</span></code>.</p>
+</section>
+<section id="hbond-lifetime-opts">
+<h2><code class="docutils literal notranslate"><span class="pre">hbond_lifetime(opts)</span></code><a class="headerlink" href="#hbond-lifetime-opts" title="Link to this heading">#</a></h2>
+<p>Creates a native streaming accumulator. The required options are
+<code class="docutils literal notranslate"><span class="pre">max_lag</span></code> (saved frames; zero retains all lags) and <code class="docutils literal notranslate"><span class="pre">dt</span></code> (time
+between saved frames). <code class="docutils literal notranslate"><span class="pre">origin_stride</span></code> defaults to 1 and <code class="docutils literal notranslate"><span class="pre">directed</span></code>
+defaults to true. The object is collected by Lua.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">lifetime:push(edges)</span></code></dt><dd><p>add an array of tables containing integer
+<code class="docutils literal notranslate"><span class="pre">donor</span></code> and <code class="docutils literal notranslate"><span class="pre">acceptor</span></code> IDs. Pass an empty table for an empty frame.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">lifetime:curve()</span></code></dt><dd><p>return arrays <code class="docutils literal notranslate"><span class="pre">lag_time</span></code>, <code class="docutils literal notranslate"><span class="pre">intermittent</span></code>,
+<code class="docutils literal notranslate"><span class="pre">continuous</span></code>, and <code class="docutils literal notranslate"><span class="pre">n_origins</span></code> (eligible origin frames per lag).</p>
+</dd>
+</dl>
+<p><a class="reference external" href="../tutorials/hydrogen-bonds.html">Measure hydrogen-bond geometry and lifetimes</a>
+shows the trajectory loop and interpretation.</p>
+</section>
+<section id="voronoi-cloud-opts">
+<h2><code class="docutils literal notranslate"><span class="pre">voronoi(cloud[,</span> <span class="pre">opts])</span></code><a class="headerlink" href="#voronoi-cloud-opts" title="Link to this heading">#</a></h2>
+<p>Tessellates the selected generators in their periodic box.
+<code class="docutils literal notranslate"><span class="pre">seed_radius</span></code> is the initial radius in angstrom (zero estimates the
+mean site spacing). The certified result contains <code class="docutils literal notranslate"><span class="pre">volumes</span></code>,
+<code class="docutils literal notranslate"><span class="pre">surface_areas</span></code>, <code class="docutils literal notranslate"><span class="pre">site_offsets</span></code>, <code class="docutils literal notranslate"><span class="pre">face_areas</span></code>, <code class="docutils literal notranslate"><span class="pre">neighbours</span></code>,
+<code class="docutils literal notranslate"><span class="pre">shifts</span></code>, <code class="docutils literal notranslate"><span class="pre">face_offsets</span></code>, and <code class="docutils literal notranslate"><span class="pre">vertex_offsets</span></code>. Neighbour indices
+are one-based; offsets count faces and vertices from zero.</p>
+<p>See <a class="reference external" href="../tutorials/voronoi.html">Measure periodic Voronoi geometry</a>
+for a one-site example and face inspection.</p>
+</section>
 <section id="density-cloud-opts">
 <h2><code class="docutils literal notranslate"><span class="pre">density(cloud[,</span> <span class="pre">opts])</span></code><a class="headerlink" href="#density-cloud-opts" title="Link to this heading">#</a></h2>
 <p>Cartesian number density along <code class="docutils literal notranslate"><span class="pre">opts.axis</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;x&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;y&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;z&quot;</span></code>,
@@ -868,7 +916,7 @@ on the Lua state, off this table. <code class="docutils literal notranslate"><sp
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0b9cbfd2"></script>
+      <script src="../_static/documentation_options.js?v=afe43bcb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>

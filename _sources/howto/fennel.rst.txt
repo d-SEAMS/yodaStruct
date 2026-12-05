@@ -56,7 +56,8 @@ Fennel ``require`` falls through to Lua ``package.path``, so
 ``(require :dseams)`` returns the same table as ``require("dseams")``:
 ``read``, ``has_chemfiles``, ``has_readcon``, ``neighbors``,
 ``neighbors_pair``, ``cn``, ``rdf``, ``running_cn``, ``knn``, ``chill_plus``,
-``chill``, ``cages``, ``hbonds``, ``density``, ``site_table``, ``pairs``,
+``chill``, ``cages``, ``hbonds``, ``directed_hbonds``, ``hbond_lifetime``,
+``voronoi``, ``density``, ``site_table``, ``pairs``,
 ``domain``, and ``.core``. Public Lua names use underscores.
 
 Scripts that mention ``readFrameOnlyOne``, ``functionScript``, or
@@ -68,7 +69,8 @@ shape.
 ------------------
 
 ``lua/dseams.fnl`` wraps that table with kebab-case names such as
-``neighbors-pair``, ``running-cn``, ``chill-plus``, and ``site-table``; it
+``neighbors-pair``, ``running-cn``, ``chill-plus``, ``directed-hbonds``,
+``hbond-lifetime``, and ``site-table``; it
 re-exports ``.core``. Load it with ``fennel.dofile`` under a name that is
 not ``dseams``, so the inner ``(require :dseams)`` still hits the Lua
 module:

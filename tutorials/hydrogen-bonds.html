@@ -2,20 +2,20 @@
 <html lang="en" data-accent-color="blue" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Count hydrogen-bonded water pairs - dseams Lua API | Molecular Simulation Structure Analysis</title>
-<meta name="description" content="Count hydrogen-bonded water pairs. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Measure hydrogen-bond geometry and lifetimes - dseams Lua API | Molecular Simulation Structure Analysis</title>
+<meta name="description" content="Measure hydrogen-bond geometry and lifetimes. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <link rel="canonical" href="https://lua.dseams.info/tutorials/hydrogen-bonds.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="dseams Lua API | Molecular Simulation Structure Analysis">
-<meta property="og:title" content="Count hydrogen-bonded water pairs - dseams Lua API | Molecular Simulation Structure Analysis">
-<meta property="og:description" content="Count hydrogen-bonded water pairs. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
+<meta property="og:title" content="Measure hydrogen-bond geometry and lifetimes - dseams Lua API | Molecular Simulation Structure Analysis">
+<meta property="og:description" content="Measure hydrogen-bond geometry and lifetimes. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <meta property="og:url" content="https://lua.dseams.info/tutorials/hydrogen-bonds.html">
 <meta property="og:image" content="https://dseams.info/images/og-card.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Count hydrogen-bonded water pairs - dseams Lua API | Molecular Simulation Structure Analysis">
-<meta name="twitter:description" content="Count hydrogen-bonded water pairs. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
+<meta name="twitter:title" content="Measure hydrogen-bond geometry and lifetimes - dseams Lua API | Molecular Simulation Structure Analysis">
+<meta name="twitter:description" content="Measure hydrogen-bond geometry and lifetimes. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <meta name="twitter:image" content="https://dseams.info/images/og-card.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Count hydrogen-bonded water pairs - dseams Lua API | Molecular Simulation Structure Analysis","description":"Count hydrogen-bonded water pairs. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/tutorials/hydrogen-bonds.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS"},{"@type":"SoftwareSourceCode","name":"Count hydrogen-bonded water pairs - dseams Lua API | Molecular Simulation Structure Analysis","description":"Count hydrogen-bonded water pairs. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/tutorials/hydrogen-bonds.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Measure hydrogen-bond geometry and lifetimes - dseams Lua API | Molecular Simulation Structure Analysis","description":"Measure hydrogen-bond geometry and lifetimes. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/tutorials/hydrogen-bonds.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS"},{"@type":"SoftwareSourceCode","name":"Measure hydrogen-bond geometry and lifetimes - dseams Lua API | Molecular Simulation Structure Analysis","description":"Measure hydrogen-bond geometry and lifetimes. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/tutorials/hydrogen-bonds.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua"}]}</script>
 <link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Measure ion coordination and density" href="radial-structure.html" /><link rel="prev" title="Tutorial: Read a dump and classify" href="read-and-classify.html" />
       <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
@@ -110,8 +110,9 @@ data-aria-dark="Switch to auto color mode">
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorials</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="read-and-classify.html">Tutorial: Read a dump and classify</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Count hydrogen-bonded water pairs</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Measure hydrogen-bond geometry and lifetimes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="radial-structure.html">Measure ion coordination and density</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voronoi.html">Measure periodic Voronoi geometry</a></li>
 </ul>
 </li>
 </ul>
@@ -130,6 +131,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/library-not-cli.html">The library, not a second CLI</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/frontends.html">Three products</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/citation.html">How to cite</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
 <ul>
@@ -151,6 +153,9 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#build-the-hydrogen-bond-network">Build the hydrogen-bond network</a></li>
 <li><a class="reference internal" href="#read-the-table">Read the table</a></li>
+<li><a class="reference internal" href="#identify-directed-bonds">Identify directed bonds</a></li>
+<li><a class="reference internal" href="#measure-persistence-over-saved-frames">Measure persistence over saved frames</a></li>
+<li><a class="reference internal" href="#fennel">Fennel</a></li>
 </ul>
 </div><div class="edit-this-page">
   <a href="https://github.com/d-SEAMS/yodaStruct/blob/main/docs/source/tutorials/hydrogen-bonds.rst">Edit this page</a>
@@ -174,7 +179,7 @@ data-aria-dark="Switch to auto color mode">
         <span>/</span>
         <meta itemprop="position" content="2" />
       </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        <strong itemprop="name">Count hydrogen-bonded water pairs</strong>
+        <strong itemprop="name">Measure hydrogen-bond geometry and lifetimes</strong>
         <meta itemprop="position" content="3" />
       </li></ol>
     <div class="xl:hidden ml-1">
@@ -187,9 +192,10 @@ data-aria-dark="Switch to auto color mode">
 </div><div class="flex flex-col break-words justify-between">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
   <article class="yue dark-code" role="main">
-          <section id="count-hydrogen-bonded-water-pairs">
-<h1>Count hydrogen-bonded water pairs<a class="headerlink" href="#count-hydrogen-bonded-water-pairs" title="Link to this heading">#</a></h1>
-<p>Build the library with the <a class="reference external" href="../quickstart.html">quickstart</a>, then
+          <section id="measure-hydrogen-bond-geometry-and-lifetimes">
+<h1>Measure hydrogen-bond geometry and lifetimes<a class="headerlink" href="#measure-hydrogen-bond-geometry-and-lifetimes" title="Link to this heading">#</a></h1>
+<p>Use d-SEAMS <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id2" title="Rohit Goswami, Amrita Goswami, and Jayant K. Singh. d-SEAMS: deferred structural elucidation analysis for molecular simulations. Journal of Chemical Information and Modeling, 60(4):2169–2177, 2020. doi:10.1021/acs.jcim.0c00031.">GGS20</a>]</span> to identify
+water hydrogen bonds. Build the library with the <a class="reference external" href="../quickstart.html">quickstart</a>, then
 run this example from the yodaStruct checkout. It reads the shipped mixed
 TIP4P frame. LAMMPS type 2 is oxygen and type 1 is hydrogen in this dump.</p>
 <section id="build-the-hydrogen-bond-network">
@@ -239,8 +245,116 @@ only its centre ID has no hydrogen-bonded partners.</p>
 same frame number in both calls. The cutoff is the oxygen neighbour
 distance in angstroms. The default hydrogen-to-acceptor cutoff is
 2.42 angstroms and the default angle cutoff is 30 degrees.</p>
-<p>To follow an individual pair across saved frames, use the
-<a class="reference external" href="https://python.dseams.info/tutorials/hydrogen-bonds.html">trajectory lifetime tutorial</a>.</p>
+</section>
+<section id="identify-directed-bonds">
+<h2>Identify directed bonds<a class="headerlink" href="#identify-directed-bonds" title="Link to this heading">#</a></h2>
+<p>The adjacency table counts each bonded pair twice, and does not retain
+the donor-hydrogen-acceptor direction. Read all atom types and choose
+the heavy-atom donor and acceptor types independently. The small dimer
+fixture contains exactly one directed bond with persistent IDs 11,
+12, and 21.</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kd">local</span><span class="w"> </span><span class="nv">dseams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s2">"dseams"</span><span class="p">)</span>
+</span><span data-line="2"><span class="kd">local</span><span class="w"> </span><span class="nv">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">dseams</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="s2">"input/traj/water-dimer.lammpstrj"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="nv">all</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">})</span>
+</span><span data-line="3"><span class="kd">local</span><span class="w"> </span><span class="nv">edges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">dseams</span><span class="p">.</span><span class="nf">directed_hbonds</span><span class="p">(</span><span class="nv">frame</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="4"><span class="w">  </span><span class="nv">donor_types</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">},</span><span class="w"> </span><span class="nv">acceptor_types</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">},</span><span class="w"> </span><span class="nv">h_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="5"><span class="p">})</span>
+</span><span data-line="6"><span class="kd">local</span><span class="w"> </span><span class="nv">bond</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">edges</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span data-line="7"><span class="nb">print</span><span class="p">(</span><span class="nv">bond</span><span class="p">.</span><span class="py">donor</span><span class="p">,</span><span class="w"> </span><span class="nv">bond</span><span class="p">.</span><span class="py">hydrogen</span><span class="p">,</span><span class="w"> </span><span class="nv">bond</span><span class="p">.</span><span class="py">acceptor</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="mi">11</span>  <span class="mi">12</span>  <span class="mi">21</span>
+</span></pre></div>
+</div>
+<p>Each row includes <code class="docutils literal notranslate"><span class="pre">d_DA</span></code> and <code class="docutils literal notranslate"><span class="pre">d_AH</span></code> (distances in angstroms) and
+<code class="docutils literal notranslate"><span class="pre">angle</span></code> (acceptor-first degrees, zero for a linear bond). Different
+donor and acceptor type sets let a mixed trajectory distinguish
+water-water from water-framework hydrogen bonds.</p>
+</section>
+<section id="measure-persistence-over-saved-frames">
+<h2>Measure persistence over saved frames<a class="headerlink" href="#measure-persistence-over-saved-frames" title="Link to this heading">#</a></h2>
+<p>Create a native lifetime accumulator. <code class="docutils literal notranslate"><span class="pre">dt</span></code> is the spacing of saved
+frames, not the integration step; <code class="docutils literal notranslate"><span class="pre">max_lag</span></code> counts saved frames. Push
+an empty table when no bonds exist. Duplicate donor-acceptor pairs
+count once per frame.</p>
+<p>Save the directed-bond block and this block together as
+<code class="docutils literal notranslate"><span class="pre">water_lifetime.lua</span></code>. The three pushes represent a synthetic sequence
+in which the bond is present, absent, and then present again.</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kd">local</span><span class="w"> </span><span class="nv">lifetime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">dseams</span><span class="p">.</span><span class="nf">hbond_lifetime</span><span class="p">({</span><span class="nv">max_lag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nv">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5</span><span class="p">})</span>
+</span><span data-line="2"><span class="nv">lifetime</span><span class="p">:</span><span class="nf">push</span><span class="p">(</span><span class="nv">edges</span><span class="p">)</span>
+</span><span data-line="3"><span class="nv">lifetime</span><span class="p">:</span><span class="nf">push</span><span class="p">({})</span>
+</span><span data-line="4"><span class="nv">lifetime</span><span class="p">:</span><span class="nf">push</span><span class="p">(</span><span class="nv">edges</span><span class="p">)</span>
+</span><span data-line="5"><span class="kd">local</span><span class="w"> </span><span class="nv">curve</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">lifetime</span><span class="p">:</span><span class="nf">curve</span><span class="p">()</span>
+</span><span data-line="6"><span class="nb">print</span><span class="p">(</span><span class="s2">"lag(ps) intermittent continuous origins"</span><span class="p">)</span>
+</span><span data-line="7"><span class="kr">for</span><span class="w"> </span><span class="nv">i</span><span class="p">,</span><span class="w"> </span><span class="nv">lag</span><span class="w"> </span><span class="kr">in</span><span class="w"> </span><span class="nb">ipairs</span><span class="p">(</span><span class="nv">curve</span><span class="p">.</span><span class="py">lag_time</span><span class="p">)</span><span class="w"> </span><span class="kr">do</span>
+</span><span data-line="8"><span class="w">  </span><span class="nb">print</span><span class="p">(</span><span class="nb">string.format</span><span class="p">(</span><span class="s2">"%.1f %.6f %.6f %d"</span><span class="p">,</span><span class="w"> </span><span class="nv">lag</span><span class="p">,</span>
+</span><span data-line="9"><span class="w">    </span><span class="nv">curve</span><span class="p">.</span><span class="py">intermittent</span><span class="p">[</span><span class="nv">i</span><span class="p">],</span><span class="w"> </span><span class="nv">curve</span><span class="p">.</span><span class="py">continuous</span><span class="p">[</span><span class="nv">i</span><span class="p">],</span><span class="w"> </span><span class="nv">curve</span><span class="p">.</span><span class="py">n_origins</span><span class="p">[</span><span class="nv">i</span><span class="p">]))</span>
+</span><span data-line="10"><span class="kr">end</span>
+</span></pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">lua<span class="w"> </span>water_lifetime.lua
+</span></pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="mi">11</span>  <span class="mi">12</span>  <span class="mi">21</span>
+</span><span data-line="2"><span class="n">lag</span><span class="p">(</span><span class="n">ps</span><span class="p">)</span> <span class="n">intermittent</span> <span class="n">continuous</span> <span class="n">origins</span>
+</span><span data-line="3"><span class="mf">0.0</span> <span class="mf">1.000000</span> <span class="mf">1.000000</span> <span class="mi">3</span>
+</span><span data-line="4"><span class="mf">0.5</span> <span class="mf">0.000000</span> <span class="mf">0.000000</span> <span class="mi">2</span>
+</span><span data-line="5"><span class="mf">1.0</span> <span class="mf">1.000000</span> <span class="mf">0.000000</span> <span class="mi">1</span>
+</span></pre></div>
+</div>
+<figure class="align-default" id="id2">
+<img alt="Intermittent and continuous lifetime curves for a bond that breaks and reforms." src="../_images/hbond-break-return.svg" />
+<figcaption>
+<p><span class="caption-text">Intermittent correlation recovers when the pair reforms at 1 ps;
+continuous survival does not.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The intermittent correlation counts a pair if it exists at the origin
+and lag, even if it breaks in between. Continuous survival requires
+the pair at every saved frame in the interval. The <code class="docutils literal notranslate"><span class="pre">n_origins</span></code> array
+counts eligible origin frames for each lag. Breaks shorter than the
+frame spacing are unresolved.</p>
+<p>For a trajectory with <code class="docutils literal notranslate"><span class="pre">nframes</span></code> saved frames, replace the synthetic
+pushes with the following loop. Set <code class="docutils literal notranslate"><span class="pre">path</span></code> to your trajectory, and
+choose the time spacing and species IDs that match your simulation.</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kd">local</span><span class="w"> </span><span class="nv">lifetime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">dseams</span><span class="p">.</span><span class="nf">hbond_lifetime</span><span class="p">({</span><span class="nv">max_lag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="nv">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5</span><span class="p">})</span>
+</span><span data-line="2"><span class="kr">for</span><span class="w"> </span><span class="nv">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nv">nframes</span><span class="w"> </span><span class="kr">do</span>
+</span><span data-line="3"><span class="w">  </span><span class="kd">local</span><span class="w"> </span><span class="nv">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">dseams</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="nv">path</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="nv">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">i</span><span class="p">,</span><span class="w"> </span><span class="nv">all</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">})</span>
+</span><span data-line="4"><span class="w">  </span><span class="kd">local</span><span class="w"> </span><span class="nv">edges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">dseams</span><span class="p">.</span><span class="nf">directed_hbonds</span><span class="p">(</span><span class="nv">frame</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="5"><span class="w">    </span><span class="nv">donor_types</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">},</span><span class="w"> </span><span class="nv">acceptor_types</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">2</span><span class="p">},</span><span class="w"> </span><span class="nv">h_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="6"><span class="w">  </span><span class="p">})</span>
+</span><span data-line="7"><span class="w">  </span><span class="nv">lifetime</span><span class="p">:</span><span class="nf">push</span><span class="p">(</span><span class="nv">edges</span><span class="p">)</span>
+</span><span data-line="8"><span class="kr">end</span>
+</span><span data-line="9"><span class="kd">local</span><span class="w"> </span><span class="nv">curve</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">lifetime</span><span class="p">:</span><span class="nf">curve</span><span class="p">()</span>
+</span></pre></div>
+</div>
+<p>Use atom IDs that are consistent throughout the trajectory. Set a
+positive maximum lag for long trajectories to bound the accumulator’s
+memory.</p>
+</section>
+<section id="fennel">
+<h2>Fennel<a class="headerlink" href="#fennel" title="Link to this heading">#</a></h2>
+<p>Fennel calls the same compiled accumulator, through the kebab-case
+wrappers from <code class="docutils literal notranslate"><span class="pre">lua/dseams.fnl</span></code>. Save this as <code class="docutils literal notranslate"><span class="pre">water_lifetime.fnl</span></code>.</p>
+<div class="highlight-fennel notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">(</span><span class="kd">local </span><span class="nv">fennel</span><span class="w"> </span><span class="p">(</span><span class="nb">dofile </span><span class="s">"src/include/external/fennel/fennel.lua"</span><span class="p">))</span>
+</span><span data-line="2"><span class="p">(</span><span class="kd">local </span><span class="nv">dseams</span><span class="w"> </span><span class="p">(</span><span class="nv">fennel.dofile</span><span class="w"> </span><span class="s">"lua/dseams.fnl"</span><span class="p">))</span>
+</span><span data-line="3"><span class="p">(</span><span class="kd">local </span><span class="nv">frame</span><span class="w"> </span><span class="p">(</span><span class="nv">dseams.read</span><span class="w"> </span><span class="s">"input/traj/water-dimer.lammpstrj"</span><span class="w"> </span><span class="p">{</span><span class="ss">:all</span><span class="w"> </span><span class="no">true</span><span class="p">}))</span>
+</span><span data-line="4"><span class="p">(</span><span class="kd">local </span><span class="nv">edges</span><span class="w"> </span><span class="p">(</span><span class="nv">dseams.directed-hbonds</span><span class="w"> </span><span class="nv">frame</span>
+</span><span data-line="5"><span class="w">  </span><span class="p">{</span><span class="ss">:donor_types</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="ss">:acceptor_types</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="ss">:h_type</span><span class="w"> </span><span class="mi">1</span><span class="p">}))</span>
+</span><span data-line="6"><span class="p">(</span><span class="kd">local </span><span class="nv">lifetime</span><span class="w"> </span><span class="p">(</span><span class="nv">dseams.hbond-lifetime</span><span class="w"> </span><span class="p">{</span><span class="ss">:max_lag</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="ss">:dt</span><span class="w"> </span><span class="mf">0.5</span><span class="p">}))</span>
+</span><span data-line="7"><span class="p">(</span><span class="k">: </span><span class="nv">lifetime</span><span class="w"> </span><span class="ss">:push</span><span class="w"> </span><span class="nv">edges</span><span class="p">)</span>
+</span><span data-line="8"><span class="p">(</span><span class="k">: </span><span class="nv">lifetime</span><span class="w"> </span><span class="ss">:push</span><span class="w"> </span><span class="p">[])</span>
+</span><span data-line="9"><span class="p">(</span><span class="k">: </span><span class="nv">lifetime</span><span class="w"> </span><span class="ss">:push</span><span class="w"> </span><span class="nv">edges</span><span class="p">)</span>
+</span><span data-line="10"><span class="p">(</span><span class="kd">local </span><span class="nv">curve</span><span class="w"> </span><span class="p">(</span><span class="k">: </span><span class="nv">lifetime</span><span class="w"> </span><span class="ss">:curve</span><span class="p">))</span>
+</span><span data-line="11"><span class="p">(</span><span class="nb">print </span><span class="p">(</span><span class="k">. </span><span class="nv">curve.intermittent</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="k">. </span><span class="nv">curve.continuous</span><span class="w"> </span><span class="mi">3</span><span class="p">))</span>
+</span></pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">lua<span class="w"> </span>-e<span class="w"> </span><span class="s1">'dofile("src/include/external/fennel/fennel.lua").dofile("water_lifetime.fnl")'</span>
+</span></pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="mf">1.0</span>  <span class="mf">0.0</span>
+</span></pre></div>
+</div>
+<p>See the <a class="reference external" href="../references.html">References</a> for publications.</p>
 </section>
 </section>
 
@@ -423,7 +537,7 @@ distance in angstroms. The default hydrogen-to-acceptor cutoff is
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0b9cbfd2"></script>
+      <script src="../_static/documentation_options.js?v=afe43bcb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>

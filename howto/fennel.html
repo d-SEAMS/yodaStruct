@@ -125,6 +125,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/library-not-cli.html">The library, not a second CLI</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/frontends.html">Three products</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/citation.html">How to cite</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
 <ul>
@@ -224,7 +225,8 @@ copy at <code class="docutils literal notranslate"><span class="pre">$prefix/sha
 <code class="docutils literal notranslate"><span class="pre">(require</span> <span class="pre">:dseams)</span></code> returns the same table as <code class="docutils literal notranslate"><span class="pre">require(&quot;dseams&quot;)</span></code>:
 <code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">has_chemfiles</span></code>, <code class="docutils literal notranslate"><span class="pre">has_readcon</span></code>, <code class="docutils literal notranslate"><span class="pre">neighbors</span></code>,
 <code class="docutils literal notranslate"><span class="pre">neighbors_pair</span></code>, <code class="docutils literal notranslate"><span class="pre">cn</span></code>, <code class="docutils literal notranslate"><span class="pre">rdf</span></code>, <code class="docutils literal notranslate"><span class="pre">running_cn</span></code>, <code class="docutils literal notranslate"><span class="pre">knn</span></code>, <code class="docutils literal notranslate"><span class="pre">chill_plus</span></code>,
-<code class="docutils literal notranslate"><span class="pre">chill</span></code>, <code class="docutils literal notranslate"><span class="pre">cages</span></code>, <code class="docutils literal notranslate"><span class="pre">hbonds</span></code>, <code class="docutils literal notranslate"><span class="pre">density</span></code>, <code class="docutils literal notranslate"><span class="pre">site_table</span></code>, <code class="docutils literal notranslate"><span class="pre">pairs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">chill</span></code>, <code class="docutils literal notranslate"><span class="pre">cages</span></code>, <code class="docutils literal notranslate"><span class="pre">hbonds</span></code>, <code class="docutils literal notranslate"><span class="pre">directed_hbonds</span></code>, <code class="docutils literal notranslate"><span class="pre">hbond_lifetime</span></code>,
+<code class="docutils literal notranslate"><span class="pre">voronoi</span></code>, <code class="docutils literal notranslate"><span class="pre">density</span></code>, <code class="docutils literal notranslate"><span class="pre">site_table</span></code>, <code class="docutils literal notranslate"><span class="pre">pairs</span></code>,
 <code class="docutils literal notranslate"><span class="pre">domain</span></code>, and <code class="docutils literal notranslate"><span class="pre">.core</span></code>. Public Lua names use underscores.</p>
 <p>Scripts that mention <code class="docutils literal notranslate"><span class="pre">readFrameOnlyOne</span></code>, <code class="docutils literal notranslate"><span class="pre">functionScript</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">trajectory</span></code> as a global expect the 2020 driver. Rewrite them to
@@ -234,7 +236,8 @@ shape.</p>
 <section id="lua-dseams-fnl">
 <h2><code class="docutils literal notranslate"><span class="pre">lua/dseams.fnl</span></code><a class="headerlink" href="#lua-dseams-fnl" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">lua/dseams.fnl</span></code> wraps that table with kebab-case names such as
-<code class="docutils literal notranslate"><span class="pre">neighbors-pair</span></code>, <code class="docutils literal notranslate"><span class="pre">running-cn</span></code>, <code class="docutils literal notranslate"><span class="pre">chill-plus</span></code>, and <code class="docutils literal notranslate"><span class="pre">site-table</span></code>; it
+<code class="docutils literal notranslate"><span class="pre">neighbors-pair</span></code>, <code class="docutils literal notranslate"><span class="pre">running-cn</span></code>, <code class="docutils literal notranslate"><span class="pre">chill-plus</span></code>, <code class="docutils literal notranslate"><span class="pre">directed-hbonds</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hbond-lifetime</span></code>, and <code class="docutils literal notranslate"><span class="pre">site-table</span></code>; it
 re-exports <code class="docutils literal notranslate"><span class="pre">.core</span></code>. Load it with <code class="docutils literal notranslate"><span class="pre">fennel.dofile</span></code> under a name that is
 not <code class="docutils literal notranslate"><span class="pre">dseams</span></code>, so the inner <code class="docutils literal notranslate"><span class="pre">(require</span> <span class="pre">:dseams)</span></code> still hits the Lua
 module:</p>
@@ -442,7 +445,7 @@ to <code class="docutils literal notranslate"><span class="pre">fennel.dofile</s
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0b9cbfd2"></script>
+      <script src="../_static/documentation_options.js?v=afe43bcb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>

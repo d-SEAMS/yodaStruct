@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Measure ion coordination and density. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <meta name="twitter:image" content="https://dseams.info/images/og-card.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Measure ion coordination and density - dseams Lua API | Molecular Simulation Structure Analysis","description":"Measure ion coordination and density. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/tutorials/radial-structure.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS"},{"@type":"SoftwareSourceCode","name":"Measure ion coordination and density - dseams Lua API | Molecular Simulation Structure Analysis","description":"Measure ion coordination and density. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/tutorials/radial-structure.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua"}]}</script>
-<link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="How-to Guides" href="../howto/index.html" /><link rel="prev" title="Count hydrogen-bonded water pairs" href="hydrogen-bonds.html" />
+<link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Measure periodic Voronoi geometry" href="voronoi.html" /><link rel="prev" title="Measure hydrogen-bond geometry and lifetimes" href="hydrogen-bonds.html" />
       <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -110,8 +110,9 @@ data-aria-dark="Switch to auto color mode">
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorials</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="read-and-classify.html">Tutorial: Read a dump and classify</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hydrogen-bonds.html">Count hydrogen-bonded water pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hydrogen-bonds.html">Measure hydrogen-bond geometry and lifetimes</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Measure ion coordination and density</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voronoi.html">Measure periodic Voronoi geometry</a></li>
 </ul>
 </li>
 </ul>
@@ -130,6 +131,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/library-not-cli.html">The library, not a second CLI</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/frontends.html">Three products</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/citation.html">How to cite</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
 <ul>
@@ -152,7 +154,6 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#read-both-ion-types-and-measure-their-coordination">Read both ion types and measure their coordination</a></li>
 <li><a class="reference internal" href="#recover-the-cation-count-from-the-slab-density">Recover the cation count from the slab density</a></li>
 <li><a class="reference internal" href="#read-the-same-running-coordination-in-fennel">Read the same running coordination in Fennel</a></li>
-<li><a class="reference internal" href="#bibliography">Bibliography</a></li>
 </ul>
 </div><div class="edit-this-page">
   <a href="https://github.com/d-SEAMS/yodaStruct/blob/main/docs/source/tutorials/radial-structure.rst">Edit this page</a>
@@ -191,7 +192,7 @@ data-aria-dark="Switch to auto color mode">
   <article class="yue dark-code" role="main">
           <section id="measure-ion-coordination-and-density">
 <h1>Measure ion coordination and density<a class="headerlink" href="#measure-ion-coordination-and-density" title="Link to this heading">#</a></h1>
-<p>Use the d-SEAMS library <span class="bibtex-citation" id="id1">[<a class="reference internal" href="#id3" title="Rohit Goswami, Amrita Goswami, and Jayant K. Singh. d-SEAMS: deferred structural elucidation analysis for molecular simulations. Journal of Chemical Information and Modeling, 60(4):2169–2177, 2020. doi:10.1021/acs.jcim.0c00031.">GGS20</a>]</span> to
+<p>Use the d-SEAMS library <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../references.html#id2" title="Rohit Goswami, Amrita Goswami, and Jayant K. Singh. d-SEAMS: deferred structural elucidation analysis for molecular simulations. Journal of Chemical Information and Modeling, 60(4):2169–2177, 2020. doi:10.1021/acs.jcim.0c00031.">GGS20</a>]</span> to
 measure the radial distribution from cations to anions, count unlike
 neighbours in a shell, and count cations from a slab density profile.</p>
 <p>Follow the <a class="reference external" href="../quickstart.html">quickstart</a> to load the library.
@@ -262,17 +263,7 @@ module and uses the same bin indexing.</p>
 </span></pre></div>
 </div>
 <p>The Fennel example prints the same 1.00 anions per cation at 1.5 Å.</p>
-</section>
-<section id="bibliography">
-<h2>Bibliography<a class="headerlink" href="#bibliography" title="Link to this heading">#</a></h2>
-<div class="docutils container" id="id2">
-<div role="list" class="citation-list">
-<div class="citation" id="id3" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">GGS20</a><span class="fn-bracket">]</span></span>
-<p>Rohit Goswami, Amrita Goswami, and Jayant K. Singh. d-SEAMS: deferred structural elucidation analysis for molecular simulations. <em>Journal of Chemical Information and Modeling</em>, 60(4):2169–2177, 2020. <a class="reference external" href="https://doi.org/10.1021/acs.jcim.0c00031">doi:10.1021/acs.jcim.0c00031</a>.</p>
-</div>
-</div>
-</div>
+<p>See the <a class="reference external" href="../references.html">References</a> for publications.</p>
 </section>
 </section>
 
@@ -285,13 +276,13 @@ module and uses the same bin indexing.</p>
     <a href="hydrogen-bonds.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">Count hydrogen-bonded water pairs</div></div>
+        <span>Previous</span><div class="title">Measure hydrogen-bond geometry and lifetimes</div></div>
     </a>
   </div><div class="navigation-next">
-    <a href="../howto/index.html">
+    <a href="voronoi.html">
       <div class="page-info">
         <span>Next</span>
-        <div class="title">How-to Guides</div>
+        <div class="title">Measure periodic Voronoi geometry</div>
       </div>
       <i class="i-lucide chevron-right"></i>
     </a>
@@ -455,7 +446,7 @@ module and uses the same bin indexing.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0b9cbfd2"></script>
+      <script src="../_static/documentation_options.js?v=afe43bcb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
