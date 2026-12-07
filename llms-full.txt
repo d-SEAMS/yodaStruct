@@ -1,0 +1,3281 @@
+# yodaStruct (dseams for Lua and Fennel)
+
+> yodaStruct provides the Lua (`require("dseams")`) and Fennel (`(require :dseams.fnl)`) bindings to the d-SEAMS molecular trajectory analysis engine: CHILL and CHILL+ ice classification, Franzblau primitive rings, hexagonal and double-diamond cages, signature cages, topological fingerprints, guest occupancy, ion environments, partial RDFs, running coordination numbers, directed hydrogen-bond lifetimes, periodic Voronoi geometry, and axial density profiles.
+
+Install with `luarocks install dseams` (or build from source with Meson and LuaRocks). Coordinates are in angstroms. The compiled C++ module is `dseams_core`; `lua/dseams.lua` and `lua/dseams.fnl` provide the idiomatic Lua and Fennel interfaces on top of it.
+
+## Documentation
+
+- [Documentation site](https://lua.dseams.info/): Overview, tutorials, how-to guides, and API reference.
+- [Full documentation bundle](https://lua.dseams.info/llms-full.txt): Single-file concatenation of this index, README, and every manual page for offline reading and single-context ingestion.
+- [Quickstart](https://lua.dseams.info/quickstart.html): Read a LAMMPS trajectory and classify ice from Lua.
+- [Read and classify](https://lua.dseams.info/tutorials/read-and-classify.html): Load trajectories and run CHILL+, rings, and cages.
+- [Hydrogen bonds](https://lua.dseams.info/tutorials/hydrogen-bonds.html): Directed hydrogen-bond detection, intermittent/continuous lifetime curves, and relaxation fits.
+- [Periodic Voronoi cells](https://lua.dseams.info/tutorials/voronoi.html): Certified periodic Voronoi volumes, surface areas, faces, and neighbour image shifts.
+- [Radial structure](https://lua.dseams.info/tutorials/radial-structure.html): Partial RDFs, running coordination numbers, and axial density profiles.
+- [Fennel how-to](https://lua.dseams.info/howto/fennel.html): Using `(require :dseams.fnl)` from Fennel.
+- [Lua API reference](https://lua.dseams.info/reference/lua.html): Complete `dseams` and `dseams_core` function reference.
+
+## Repository
+
+- [README](https://github.com/d-SEAMS/yodaStruct/blob/main/README.md): Build, LuaRocks installation, and quick examples.
+- [CHANGELOG](https://github.com/d-SEAMS/yodaStruct/blob/main/CHANGELOG.md): Release history.
+
+## Engine
+
+- [d-SEAMS/seams-core](https://github.com/d-SEAMS/seams-core): Core C++ engine, C API, and CLI.
+- [docs.dseams.info](https://docs.dseams.info): Engine manual, methods, and cross-language tutorials.
+
+## Other language bindings
+
+- [PydSEAMSlib](https://python.dseams.info/): Python.
+- [dseams-rs](https://rust.dseams.info/): Rust.
+- [Dseams.jl](https://julia.dseams.info/): Julia.
+- [dseams-r](https://r.dseams.info/): R.
+- [dseams-fortran](https://fortran.dseams.info/): Fortran.
+
+---
+
+<!-- source: README.md -->
+
+# luadseams (`dseams`)
+
+<p align="center">
+  <img src="docs/source/_static/logo/dseams-icon.png" alt="dseams" width="96">
+</p>
+
+[![built with nix](https://builtwithnix.org/badge.svg)](https://builtwithnix.org)
+
+Lua and Fennel library for the [d-SEAMS](https://dseams.info) C++ engine
+([`seams-core`](https://github.com/d-SEAMS/seams-core)).
+
+This repository is a **library**. `require("dseams")` in Lua,
+`(require :dseams)` in Fennel. The engine CLI is `seams` in
+`seams-core`. Python is the
+[`pydseamslib`](https://github.com/d-SEAMS/PydSEAMSlib) package
+(`import pydseams`).
+Neighbour search is [`linkcell`](https://github.com/d-SEAMS/linkcell).
+
+Released versions live in [CHANGELOG.md](CHANGELOG.md) (Keep a Changelog).
+Unreleased notes are files under `changelog.d/`. The cut is
+`towncrier build --version X.Y.Z`.
+
+```lua
+local dseams = require("dseams")
+local cloud = dseams.read("water.lammpstrj")
+print(dseams.chill_plus(cloud, {cutoff = 3.5}))
+```
+
+```fennel
+(local dseams (require :dseams))
+(local cloud (dseams.read "water.lammpstrj"))
+(print (dseams.chill_plus cloud {:cutoff 3.5}))
+```
+
+`dseams.core` is the compiled registrations. Helpers stay in Lua, like
+`pydseams` helpers stay in Python.
+
+The public workflow surface covers all-atom and selected trajectory reads,
+RDF and running-CN profiles, CHILL/CHILL+, cages, hydrogen bonds, Cartesian
+density profiles, mutual ion pairs, and mapped-site domains. See the
+[Lua reference](https://d-seams.github.io/yodaStruct/reference/lua.html) for
+option tables and return values; the Fennel wrapper exposes the same workflows
+with kebab-case names.
+
+Build:
+
+```bash
+meson setup bbdir --wrap-mode=nofallback
+meson compile -C bbdir
+LUA_PATH="$PWD/lua/?.lua;;" LUA_CPATH="$PWD/bbdir/?.so;;" \
+  lua example_lua/library/read.lua
+```
+
+Nix flake (meson, `require("dseams")`):
+
+```bash
+nix build
+nix develop
+lua example_lua/library/read.lua
+```
+
+`require("yoda")` still resolves to `dseams`.
+
+`require("dseams")` applies the engine twelve-factor table
+(`SEAMS_CONFIG` or `./seams.env`, then the environment). Occupancy
+knobs (`LINKCELL_TPP`, `LINKCELL_BLOCK`, `SEAMS_RESIDENT`,
+`SEAMS_CELL`) are getenv at the kernel. The leftover `yodaStruct -c
+conf.yml` path is a script descriptor, not that table.
+
+Docs: `docs/orgmode/` (ox-rst) and `docs/source/` (Shibuya).
+
+# License
+
+[MIT](LICENSE). Fennel is `src/include/external/fennel/LICENSE-fennel`.
+sol2 is `src/include/external/sol/LICENSE.txt`.
+
+---
+
+<!-- source: docs/source/contributing/developer/faq.rst -->
+
+Developer FAQ
+-------------
+
+Why are chemfiles and readcon-core optional?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+LAMMPS dumps and XYZ are compiled into seams-core. PDB, GRO, and DCD
+need chemfiles. ``.con`` needs readcon-core. Only seams-core probes for
+them. A separate ``dependency()`` in this project would be cached as
+not found and would skip the readcon-core wrap. When a library is
+missing and the wrap is not used, that reader is left out and the
+rest of the library still builds. ``dseams.has_chemfiles()`` and
+``dseams.has_readcon()`` are the ``SEAMS_HAS_CHEMFILES`` and
+``SEAMS_HAS_READCON`` macros from the engine that was linked.
+
+How do I turn the readers on?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Install chemfiles and readcon-core so ``pkg-config --modversion`` sees
+``chemfiles`` and ``readcon-core``, then configure with
+``-Dwith_chemfiles=enabled -Dwith_readcon=enabled``. Those options do
+not search for the libraries. They fail configure when seams-core
+left the matching macro unset. ``auto``, the default, accepts whatever
+the engine built.
+
+Seams-core 2.14.2 uses readcon-core 0.16.2 or newer. The default wrap
+mode can build the engine's pinned readcon-core. The engine requires the
+patched Chemfiles 0.10.4 build for its full set of readers. Use
+``-Dseams-core:use_vendored_chemfiles=enabled`` to build that copy.
+
+Where is the version written?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Once, in the ``version:`` field of ``meson.build``. ``docs/source/conf.py``
+reads that field for the Sphinx release. Every other copy is listed
+in ``ci/version/files.txt`` and regenerated with cogapp. Cocogitto's
+``tag_prefix`` is ``v``, so the git tag is ``vX.Y.Z``.
+
+Who writes the changelog?
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Towncrier. Fragments live in ``changelog.d/`` (the existing towncrier
+directory). ``towncrier build --version X.Y.Z`` writes ``CHANGELOG.md``
+and removes the fragments. Do not hand-edit a released section above
+the towncrier marker.
+
+Why are these pages Org?
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+``docs/orgmode/`` is the source. ``docs/export.el`` publishes RST for
+Sphinx. Hand-edited RST drifts from the Org. Release notes stay in
+``CHANGELOG.md``, not in a second Markdown file.
+
+What does LuaRocks publish?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The in-repo rockspec is ``rockspec``. ``luarocks new_version`` writes
+``dseams-X.Y.Z-1.rockspec`` from it, and that file builds the package
+with Meson. ``luarocks upload`` sends the named rockspec to the LuaRocks
+registry. The upload is the publish step.
+
+---
+
+<!-- source: docs/source/contributing/developer/index.rst -->
+
+Developer Guide
+---------------
+
+Day-to-day work on the Lua and Fennel library (``require("dseams")``).
+
+Environment
+~~~~~~~~~~~
+
+A C++20 compiler, Meson 1.3 or newer, Ninja, pkg-config, Lua 5.3 or
+5.4 (not 5.5), Eigen 3.4, and BLAS/LAPACK. Optional readers are
+``chemfiles`` (PDB, GRO, DCD) and ``readcon-core`` (``.con``), found by
+pkg-config. The Nix development shell is ``nix develop``.
+
+.. code:: bash
+
+    meson setup bbdir --wrap-mode=nofallback
+    meson compile -C bbdir
+
+Common tasks
+~~~~~~~~~~~~
+
+.. table::
+
+    +---------------------+------------------------------------------------------------------------+
+    | Task                | Command                                                                |
+    +=====================+========================================================================+
+    | Configure and build | ``meson setup bbdir --wrap-mode=nofallback && meson compile -C bbdir`` |
+    +---------------------+------------------------------------------------------------------------+
+    | Full test suite     | ``meson test -C bbdir -v --print-errorlogs``                           |
+    +---------------------+------------------------------------------------------------------------+
+    | Reader tests        | ``meson test -C bbdir -v --suite readers``                             |
+    +---------------------+------------------------------------------------------------------------+
+    | Readers required    | ``meson setup bbdir -Dwith_chemfiles=enabled -Dwith_readcon=enabled``  |
+    +---------------------+------------------------------------------------------------------------+
+    | Changelog preview   | ``towncrier build --draft --version unreleased``                       |
+    +---------------------+------------------------------------------------------------------------+
+    | Version copies      | ``python3 -m cogapp -I ci/version -r @ci/version/files.txt``           |
+    +---------------------+------------------------------------------------------------------------+
+    | Commit check        | ``cog check v2.10.0..HEAD``                                            |
+    +---------------------+------------------------------------------------------------------------+
+    | Org to RST          | ``emacs --batch --load export.el`` from ``docs/``                      |
+    +---------------------+------------------------------------------------------------------------+
+    | HTML docs           | ``sphinx-build -b html docs/source docs/build``                        |
+    +---------------------+------------------------------------------------------------------------+
+    | Upload rockspec     | ``luarocks new_version rockspec X.Y.Z --tag vX.Y.Z``                   |
+    +---------------------+------------------------------------------------------------------------+
+
+Documentation
+~~~~~~~~~~~~~
+
+Reader pages and this guide are Org under ``docs/orgmode/``.
+``docs/export.el`` writes RST under ``docs/source/``.
+Do not edit the RST by hand.
+Sphinx builds HTML from that RST and from Doxygen XML of
+``src/include/internal/lua_api.hpp``.
+
+.. code:: bash
+
+    cd docs && emacs --batch --load export.el
+    sphinx-build -b html docs/source docs/build
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Details
+
+   testing
+   faq
+
+---
+
+<!-- source: docs/source/contributing/developer/testing.rst -->
+
+Testing
+-------
+
+Library tests
+~~~~~~~~~~~~~
+
+From a clean clone, with Lua 5.3 or 5.4, Eigen, and BLAS/LAPACK:
+
+.. code:: bash
+
+    meson setup bbdir --wrap-mode=nofallback
+    meson compile -C bbdir
+    meson test -C bbdir -v --print-errorlogs
+
+The suite loads ``lua/dseams.lua`` and ``bbdir/dseams_core.so`` and runs
+the scripts under ``example_lua/library/``. That covers a LAMMPS read,
+RDF, running coordination number, coordination number, the workflow
+helpers, the legacy chain, topology, and the Fennel wrappers.
+
+Reader tests
+~~~~~~~~~~~~
+
+``example_lua/library/readers.lua`` checks four fixtures:
+
+.. table::
+
+    +---------------------+-----------------------------+--------------+
+    | Test                | File                        | Reader       |
+    +=====================+=============================+==============+
+    | ``dseams_read_con`` | ``input/readers/cuh2.con``  | readcon-core |
+    +---------------------+-----------------------------+--------------+
+    | ``dseams_read_pdb`` | ``input/readers/water.pdb`` | chemfiles    |
+    +---------------------+-----------------------------+--------------+
+    | ``dseams_read_gro`` | ``input/readers/water.gro`` | chemfiles    |
+    +---------------------+-----------------------------+--------------+
+    | ``dseams_read_dcd`` | ``input/readers/water.dcd`` | chemfiles    |
+    +---------------------+-----------------------------+--------------+
+
+All four run in every build and none skips. Meson passes ``on`` when
+the build has that reader and ``off`` when it does not. With ``on``,
+``has_chemfiles`` or ``has_readcon`` must be true in Lua and
+``has-chemfiles`` or ``has-readcon`` in ``dseams.fnl``, and the fixture is
+read and checked. The DCD read also requires the box lengths
+10, 10, 10. A missing file, a wrong atom count, or an empty box
+fails the test. With ``off``, both queries must be false, the compiled read must
+be absent, and ``read`` from Lua and from Fennel must raise the
+missing-reader error. ``input/readers/water.dcd`` is a two-atom
+trajectory written by chemfiles.
+
+.. code:: bash
+
+    meson test -C bbdir -v --suite readers --print-errorlogs
+
+Build with both libraries when they should be present. Configuration
+with the options enabled fails when seams-core did not set
+``SEAMS_HAS_CHEMFILES`` or ``SEAMS_HAS_READCON``. The con, PDB, GRO, and
+DCD reads then all run:
+
+.. code:: bash
+
+    meson setup bbdir \
+      -Dseams-core:with_chemfiles=enabled \
+      -Dseams-core:use_vendored_chemfiles=enabled \
+      -Dseams-core:with_readcon=enabled \
+      -Dwith_chemfiles=enabled -Dwith_readcon=enabled
+    meson compile -C bbdir
+    LUA_PATH="$PWD/lua/?.lua;;" LUA_CPATH="$PWD/bbdir/?.so;;" \
+      lua -e 'local d=require("dseams"); assert(d.has_chemfiles()==true); assert(d.has_readcon()==true)'
+    meson test -C bbdir -v --suite readers --print-errorlogs
+
+The ``chemfiles and readcon`` CI job builds both readers from the
+seams-core source. It checks both queries, runs the full ``meson test``,
+and requires a read of all four fixtures. It also rebuilds with both
+Lua reader switches disabled and checks that the reader suite reports
+all four formats unavailable.
+
+Documentation build
+~~~~~~~~~~~~~~~~~~~
+
+.. code:: bash
+
+    cd docs && emacs --batch --load export.el
+    sphinx-build -b html docs/source docs/build
+
+Doxygen runs from ``docs/source/conf.py`` before Sphinx reads the XML.
+
+---
+
+<!-- source: docs/source/explanation/citation.rst -->
+
+===========
+How to cite
+===========
+
+
+
+How to cite
+-----------
+
+If you use this library, cite the d-SEAMS paper. The software
+record is the ``CITATION.cff`` in this tree.
+
+Preferred citation
+~~~~~~~~~~~~~~~~~~
+
+Goswami, Rohit; Goswami, Amrita; Singh, Jayant Kumar.
+d-SEAMS: Deferred Structural Elucidation Analysis for Molecular
+Simulations. **Journal of Chemical Information and Modeling**
+2020, doi:`10.1021/acs.jcim.0c00031 <https://doi.org/10.1021/acs.jcim.0c00031>`_.
+
+.. code:: bibtex
+
+    @article{goswami2020dseams,
+      author  = {Goswami, Rohit and Goswami, Amrita and Singh, Jayant Kumar},
+      title   = {d-{SEAMS}: Deferred Structural Elucidation Analysis
+                 for Molecular Simulations},
+      journal = {Journal of Chemical Information and Modeling},
+      year    = {2020},
+      doi     = {10.1021/acs.jcim.0c00031},
+    }
+
+Software citation
+~~~~~~~~~~~~~~~~~
+
+``CITATION.cff`` names the software
+``yodaStruct: Lua and Fennel front end for d-SEAMS`` and points
+the preferred citation at the paper above. Cite the paper for
+the methods. Cite the CFF when you need a software artifact
+(repository `d-SEAMS/yodaStruct <https://github.com/d-SEAMS/yodaStruct>`_,
+license MIT).
+
+Call the library ``dseams`` in prose (``require("dseams")``). The
+repository name remains ``yodaStruct``.
+
+Acknowledgments
+~~~~~~~~~~~~~~~
+
+.. code:: text
+
+    Structural classification used dseams
+    (https://github.com/d-SEAMS/yodaStruct), the Lua and Fennel
+    library for the d-SEAMS engine [Goswami, Goswami, and Singh,
+    J. Chem. Inf. Model. 2020, 10.1021/acs.jcim.0c00031].
+
+Related software
+~~~~~~~~~~~~~~~~
+
+`seams-core <https://github.com/d-SEAMS/seams-core>`_
+    C++ engine and ``seams`` CLI
+
+`pydseams <https://github.com/d-SEAMS/PydSEAMSlib>`_
+    Python bindings on the same engine
+
+See also
+~~~~~~~~
+
+- `The library, not a second CLI <library-not-cli.rst>`_
+
+- `Lua surface <../reference/lua.rst>`_
+
+- `Tutorials <../tutorials/index.rst>`_
+
+---
+
+<!-- source: docs/source/explanation/frontends.rst -->
+
+==============
+Three products
+==============
+
+
+Three products share one engine. Fennel, ``require("yoda")``, and
+``dseams_core`` are spellings of the Lua library, not extra products.
+
+.. table::
+
+    +----------------------+-----------------------+---------------------------------------------------------+
+    | want                 | call                  | lives in                                                |
+    +======================+=======================+=========================================================+
+    | Lua / Fennel library | ``require("dseams")`` | this repository                                         |
+    +----------------------+-----------------------+---------------------------------------------------------+
+    | Python library       | ``import pydseams``   | `PydSEAMSlib <https://github.com/d-SEAMS/PydSEAMSlib>`_ |
+    +----------------------+-----------------------+---------------------------------------------------------+
+    | Engine CLI           | ``seams``             | `seams-core <https://github.com/d-SEAMS/seams-core>`_   |
+    +----------------------+-----------------------+---------------------------------------------------------+
+
+Aliases of the Lua product: ``(require :dseams)``,
+``fennel.dofile("lua/dseams.fnl")``, ``require("yoda")``.
+``require("dseams_core")`` is the compiled registration surface,
+not a product.
+
+Helpers stay in the scripting language (``lua/dseams.lua`` here,
+Python helpers in pydseams). The compiled module is the registration
+surface (``dseams_core``, ``pydseams.yoda``).
+
+YAML plus globals (``readFrameOnlyOne``, ``trajectory``,
+``functionScript``) is the 2020 driver. It is not live. A library
+script never sees those globals unless the host injects them. This
+tree does not grow a second CLI. ``seams`` is flags and twelve-factor
+knobs, not ``conf.yaml``. The engine CLI now has ``seams cn`` and
+``seams hbonds --donors``; those commands are not this binary.
+
+See `The library, not a second CLI <library-not-cli.rst>`_.
+
+---
+
+<!-- source: docs/source/explanation/index.rst -->
+
+===========
+Explanation
+===========
+
+
+
+Explanation
+-----------
+
+Explanation documents are understanding-oriented. Use them to
+understand concepts and design.
+
+Available Explanations
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. table::
+
+    +--------------------------------------------------------+----------------------------------------------------+
+    | Explanation                                            | Description                                        |
+    +========================================================+====================================================+
+    | `The library, not a second CLI <library-not-cli.rst>`_ | Why this tree exports ``require("dseams")``        |
+    +--------------------------------------------------------+----------------------------------------------------+
+    | `Three products <frontends.rst>`_                      | ``require("dseams")``, ``pydseams``, and ``seams`` |
+    +--------------------------------------------------------+----------------------------------------------------+
+    | `How to cite <citation.rst>`_                          | JCIM paper and ``CITATION.cff``                    |
+    +--------------------------------------------------------+----------------------------------------------------+
+
+Structure
+~~~~~~~~~
+
+Each explanation includes:
+
+- Problem statement
+
+- Solution rationale
+
+- Design trade-offs
+
+Getting Help
+~~~~~~~~~~~~
+
+- `Tutorials <../tutorials/index.rst>`_ - Learn from scratch
+
+- `How-to Guides <../howto/index.rst>`_ - Solve problems
+
+- `Lua surface <../reference/lua.rst>`_ - API documentation
+
+---
+
+<!-- source: docs/source/explanation/library-not-cli.rst -->
+
+=============================
+The library, not a second CLI
+=============================
+
+
+Call ``require("dseams")``. The 2020 Deferred Structural Elucidation
+Analysis for Molecular Simulations (d-SEAMS) release ran as an
+executable named ``yodaStruct``. This tree builds no such binary.
+Call ``seams`` for the engine CLI, in
+`seams-core <https://github.com/d-SEAMS/seams-core>`_.
+
+The problem
+-----------
+
+Two binaries for one engine split the driver story. A process you
+cannot ``require`` does not compose: you cannot embed it in a
+Fennel REPL, and you cannot call it from a program that already
+owns ``main``.
+
+.. mermaid::
+
+   flowchart LR
+     subgraph old["2020 release"]
+       YS[yodaStruct executable]
+       YAML[config.yml]
+       GLOB[Lua globals]
+       YAML --> YS
+       YS --> GLOB
+     end
+     subgraph now["this tree"]
+       REQ["require(\"dseams\")"]
+       SO[dseams_core.so]
+       REQ --> SO
+     end
+     subgraph engine["seams-core"]
+       CLI[seams CLI]
+       YDS[libyodaLib]
+       CLI --> YDS
+       SO --> YDS
+     end
+
+The 2020 executable
+-------------------
+
+The Journal of Chemical Information and Modeling paper (Goswami,
+Goswami, and Singh, 2020,
+`doi:10.1021/acs.jcim.0c00031 <https://doi.org/10.1021/acs.jcim.0c00031>`_)
+released the same code as ``yodaStruct``. A run looked like:
+
+.. code:: bash
+
+    yodaStruct -c lua_inputs/config.yml
+
+The binary parsed YAML, created a Lua state, registered C++
+functions as globals (``readFrameOnlyOne``, ``neighborList``, and
+others), and evaluated ``vars.lua`` plus ``functions.lua``. The
+script never called ``require``. It lived inside the driver. The
+process owned the program.
+
+A later rebuild of that driver in this tree kept the same YAML
+schema and the same globals, plus vendored Fennel for ``.fnl``
+scripts. seams-core already owns the engine CLI (``seams``).
+
+The library
+-----------
+
+meson builds the shared module ``dseams_core``. ``lua/dseams.lua``
+does ``require("dseams_core")`` and exports ``read``, ``neighbors``,
+``knn``, ``chill_plus``, ``chill``, and ``cages``. A normal ``lua`` or
+Fennel process loads it:
+
+.. code:: lua
+
+    local dseams = require("dseams")
+
+``require("yoda")`` returns the same table. Python already works
+this way: `pydseams <https://github.com/d-SEAMS/PydSEAMSlib>`_
+loads as a module. Helpers stay in the scripting language. The
+compiled module exports the registration surface (``dseams_core``,
+``pydseams._core``).
+
+Why the driver is not here
+--------------------------
+
+A library composes. A binary does not.
+
+One CLI belongs with the engine. Call ``seams`` in seams-core.
+The engine CLI has ``seams cn`` and ``seams hbonds --donors``.
+Those commands are not this binary. This repository does not
+grow a second one.
+
+The 2020 YAML workflow (config plus globals) belongs to ``seams``.
+Run an ordinary file with ``lua`` after setting ``LUA_PATH`` and
+``LUA_CPATH``, or after ``nix develop``. Hosts that already own
+``main`` load ``luaopen_dseams_core``; see
+`Embed in a Lua host <../howto/embed-lua.rst>`_.
+
+Trade-offs
+----------
+
+- Library scripts lose the YAML driver. They gain a normal
+  ``require``, a Fennel REPL, and an embeddable ``.so``.
+
+- Compiled names live on ``dseams.core``, not as globals. Scripts
+  that mention ``readFrameOnlyOne`` as a global need a rewrite.
+
+- Optional I/O (``readCon``, ``readChemfiles``) follows the
+  seams-core build flags. The helper surface stays the same.
+
+What to call
+------------
+
+.. table::
+
+    +----------------------+------------------------------------------+
+    | want                 | call                                     |
+    +======================+==========================================+
+    | Lua / Fennel library | ``require("dseams")`` in this repository |
+    +----------------------+------------------------------------------+
+    | old Lua name         | ``require("yoda")`` (alias)              |
+    +----------------------+------------------------------------------+
+    | engine CLI           | ``seams`` in seams-core                  |
+    +----------------------+------------------------------------------+
+    | Python library       | ``pydseams``                             |
+    +----------------------+------------------------------------------+
+
+---
+
+<!-- source: docs/source/howto/embed-lua.rst -->
+
+===================
+Embed in a Lua host
+===================
+
+
+
+Problem
+-------
+
+Your process already owns ``main``. You want the d-SEAMS
+classifiers inside that process. A second CLI does not compose.
+Load the shared module.
+
+What to load
+------------
+
+Two layers:
+
+1. ``dseams_core.so`` \:\: compiled registrations. C entry
+   ``luaopen_dseams_core``. This is ``dseams.core``.
+
+2. ``lua/dseams.lua`` \:\: helpers (``read``, ``neighbors``, ``knn``,
+   ``chill_plus``, ``chill``, ``cages``). This file calls
+   ``require("dseams_core")``.
+
+A host that loads only ``luaopen_dseams_core`` gets the compiled
+names. It does not get ``dseams.read``. Keep ``dseams.lua`` on
+``package.path`` unless you call ``dseams.core`` yourself.
+
+Usertypes (``PointCloud``, ``RingUpdater``, ``AffiliationUpdater``)
+register on the Lua state when ``dseams_core`` loads.
+
+Stock lua
+---------
+
+This is the same path as the `Quickstart <../quickstart.rst>`_:
+
+.. code:: bash
+
+    export LUA_PATH="$PREFIX/share/luadseams/lua/?.lua;;"
+    export LUA_CPATH="$PREFIX/lib/?.so;;"
+    lua your_script.lua
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    assert(cloud.nop > 0)
+
+In-tree, ``$PREFIX/share/luadseams/lua`` is ``lua/`` and
+``$PREFIX/lib`` is the meson build directory (``bbdir/``).
+
+C host via package.cpath
+------------------------
+
+Open a state, open the standard libraries, prepend the two
+search paths, then ``require("dseams")``. Lua's ``package.cpath``
+loader finds ``luaopen_dseams_core`` inside ``dseams_core.so``.
+
+.. code:: c
+
+    #include <stdio.h>
+    #include <lua.h>
+    #include <lauxlib.h>
+    #include <lualib.h>
+
+    int main(void) {
+      lua_State *L = luaL_newstate();
+      luaL_openlibs(L);
+      /* Set package.path and package.cpath to the install layout.
+         See howto/install. */
+      if (luaL_dostring(L,
+            "local dseams = require('dseams')\n"
+            "assert(dseams.read ~= nil)\n"
+            "assert(dseams.core ~= nil)\n") != LUA_OK) {
+        fprintf(stderr, "%s\n", lua_tostring(L, -1));
+        lua_close(L);
+        return 1;
+      }
+      lua_close(L);
+      return 0;
+    }
+
+Set the paths from C with ``lua_getglobal(L, "package")`` and
+``lua_setfield``, or inherit ``LUA_PATH`` / ``LUA_CPATH`` from the
+environment (``luaL_openlibs`` honours both).
+
+C host via luaL\ :sub:`requiref`\
+---------------------------------
+
+When you link ``dseams_core`` and do not want a filesystem search
+for the ``.so``:
+
+.. code:: c
+
+    #include <lua.h>
+    #include <lauxlib.h>
+
+    extern int luaopen_dseams_core(lua_State *L);
+
+    /* After luaL_openlibs(L): */
+    luaL_requiref(L, "dseams_core", luaopen_dseams_core, 0);
+    lua_pop(L, 1);
+    /* package.loaded["dseams_core"] is now set.
+       require("dseams") still needs lua/dseams.lua on package.path. */
+
+sol2 exposes the same opener as
+``lua.require("dseams_core", luaopen_dseams_core, false)``. That
+``require`` takes a C function, not a module-name string. After
+the opener is in ``package.loaded``, load the helpers with
+``require_file`` on ``dseams.lua``, or set ``package.path`` and run
+``require("dseams")`` through the Lua VM.
+
+Fennel host
+-----------
+
+Load the vendored compiler, then ``(require :dseams)``. The
+compiler is ``src/include/external/fennel/fennel.lua`` in the
+tree, or ``$prefix/share/luadseams/fennel.lua`` after install.
+
+.. code:: lua
+
+    local fennel = dofile("src/include/external/fennel/fennel.lua")
+    print(fennel.eval([[
+      (local dseams (require :dseams))
+      (assert dseams.read)
+    ]]))
+
+Kebab-case wrappers: `Fennel <fennel.rst>`_.
+
+What not to do
+--------------
+
+- Do not look for a ``yodaStruct`` binary. meson does not emit one.
+
+- Do not inject ``readFrameOnlyOne`` as a global unless you copy
+  the seams-core CLI. Library scripts call names on the table
+  that ``require("dseams")`` returns, or on ``dseams.core``.
+
+- Do not ``require("dseams_core")`` and expect ``read`` / ``chill_plus``
+  / ``cages``. Those helpers stay in Lua.
+
+See also
+--------
+
+- `Install the library <install.rst>`_ - Where the ``.so`` lives
+
+- `The library, not a second CLI <../explanation/library-not-cli.rst>`_
+
+- `Lua surface <../reference/lua.rst>`_
+
+---
+
+<!-- source: docs/source/howto/faq.rst -->
+
+==========================
+Frequently Asked Questions
+==========================
+
+
+.. contents::
+
+
+Frequently Asked Questions
+--------------------------
+
+Installation
+~~~~~~~~~~~~
+
+Where is the yodaStruct binary?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+This tree does not build one. Call ``require("dseams")``. The
+engine CLI is ``seams`` in
+`seams-core <https://github.com/d-SEAMS/seams-core>`_.
+
+See: `The library, not a second CLI <../explanation/library-not-cli.rst>`_
+
+How do I install the library?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Build ``dseams_core.so`` with meson, then set ``LUA_PATH`` and
+``LUA_CPATH``. Nix: ``nix develop``.
+
+.. code:: bash
+
+    meson setup bbdir --wrap-mode=nofallback
+    meson compile -C bbdir
+    export LUA_PATH="$PWD/lua/?.lua;;"
+    export LUA_CPATH="$PWD/bbdir/?.so;;"
+
+See: `Install the library <install.rst>`_
+
+I get "module 'dseams' not found"
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``LUA_PATH`` does not include the directory that holds
+``dseams.lua``.
+
+.. code:: bash
+
+    export LUA_PATH="$PWD/lua/?.lua;;"
+
+I get "module 'dseams\ :sub:`core`\' not found"
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``LUA_CPATH`` does not include the directory that holds
+``dseams_core.so``.
+
+.. code:: bash
+
+    export LUA_CPATH="$PWD/bbdir/?.so;;"
+
+Usage
+~~~~~
+
+What do I require?
+^^^^^^^^^^^^^^^^^^
+
+.. code:: lua
+
+    local dseams = require("dseams")
+
+Fennel: ``(require :dseams)``. ``require("yoda")`` is the same table.
+
+What is dseams.core?
+^^^^^^^^^^^^^^^^^^^^
+
+The compiled registrations from ``dseams_core.so``
+(``luaApi::registerAll``). Helpers (``read``, ``chill_plus``, ``cages``)
+stay in ``lua/dseams.lua`` and call names on ``dseams.core``.
+
+How do I read a LAMMPS dump?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+
+Pass the oxygen type. On the shipped dump that type is 2.
+
+See: `Read a dump and classify <../tutorials/read-and-classify.rst>`_
+
+Why do chill\ :sub:`plus`\ and cages disagree?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+They answer different questions. ``chill_plus`` is a four-neighbour
+bond-order label. ``cages`` is six-ring HC / DDC membership. A
+cubic oxygen need not sit in a DDC.
+
+Does chill\ :sub:`plus`\ write a file?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+No. The helper calls ``getIceTypePlusNoPrint``. The cloud is
+mutated. The return value is an array of state names.
+
+Which Lua version?
+^^^^^^^^^^^^^^^^^^
+
+The Nix package and the meson Lua probe target Lua 5.4. The
+meson wrap fallback is ``lua-5.4``.
+
+Errors
+~~~~~~
+
+My cloud has nop=0
+^^^^^^^^^^^^^^^^^^
+
+The type filter does not match the dump, or the path does not
+resolve. Work from the repository root. Pass ``{type = 2}`` on the
+shipped example.
+
+readCon / readChemfiles is not in this build
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``dseams.has_readcon()`` and ``dseams.has_chemfiles()`` are false
+unless this build found readcon-core or chemfiles. LAMMPS dumps
+and ``.xyz`` do not need them.
+
+Fennel loads dseams.fnl as itself
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Do not put ``lua/?.fnl`` on ``fennel.path`` and then
+``(require :dseams)``. Load kebab-case wrappers with
+``fennel.dofile`` under another name. See `Fennel <fennel.rst>`_.
+
+Compatibility
+~~~~~~~~~~~~~
+
+Is require("yoda") going away?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``lua/yoda.lua`` returns ``require("dseams")``. Prefer
+``require("dseams")``.
+
+Where is the Python API?
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+`pydseams <https://github.com/d-SEAMS/PydSEAMSlib>`_. Helpers stay
+in Python. The compiled surface is ``pydseams.yoda`` (``_core`` is an
+alias).
+
+Where is the engine CLI?
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+``seams`` in `seams-core <https://github.com/d-SEAMS/seams-core>`_.
+The engine CLI has ``seams cn`` and ``seams hbonds --donors``.
+Those commands are not this binary.
+The 2020 YAML workflow (config plus globals) is gone. Runtime knobs
+are twelve-factor (``SEAMS_CONFIG`` / ``./seams.env``, then the
+environment, then CLI flags).
+
+See Also
+~~~~~~~~
+
+- `Install the library <install.rst>`_
+
+- `Troubleshooting <troubleshooting.rst>`_
+
+- `Tutorials <../tutorials/index.rst>`_
+
+- `Lua surface <../reference/lua.rst>`_
+
+---
+
+<!-- source: docs/source/howto/fennel.rst -->
+
+=======================
+Call dseams from Fennel
+=======================
+
+
+
+Problem
+-------
+
+You want lisp syntax on the same library a Lua script loads with
+``require("dseams")``. No ``yodaStruct`` binary. No YAML config.
+
+Paths
+-----
+
+Meson, from the repository root:
+
+.. code:: bash
+
+    meson setup bbdir --wrap-mode=nofallback
+    meson compile -C bbdir
+    export LUA_PATH="$PWD/lua/?.lua;;"
+    export LUA_CPATH="$PWD/bbdir/?.so;;"
+
+Nix sets the same two variables to the installed library:
+
+.. code:: bash
+
+    nix develop
+
+The vendored compiler lives at
+``src/include/external/fennel/fennel.lua``. A meson install puts a
+copy at ``$prefix/share/luadseams/fennel.lua``. Load it with
+``dofile``, then use ``fennel.dofile`` to run a Fennel source file.
+
+``(require :dseams)``
+---------------------
+
+The library example lives at ``example_lua/library/chill.fnl``:
+
+.. code:: fennel
+
+    (local dseams (require :dseams))
+    (local cloud (dseams.read "input/traj/exampleTraj.lammpstrj" {:type 2}))
+    (assert (> cloud.nop 0))
+    (local types (dseams.chill_plus cloud {:cutoff 3.5 :type 2}))
+    (print (string.format "dseams_fnl nop=%d ntypes=%d" cloud.nop (length types)))
+
+Run it from the repository root:
+
+.. code:: bash
+
+    lua -e 'local fennel = dofile("src/include/external/fennel/fennel.lua"); fennel.dofile("example_lua/library/chill.fnl")'
+
+Fennel ``require`` falls through to Lua ``package.path``, so
+``(require :dseams)`` returns the same table as ``require("dseams")``:
+``read``, ``has_chemfiles``, ``has_readcon``, ``neighbors``,
+``neighbors_pair``, ``cn``, ``rdf``, ``running_cn``, ``knn``, ``chill_plus``,
+``chill``, ``cages``, ``hbonds``, ``directed_hbonds``, ``hbond_lifetime``,
+``voronoi``, ``density``, ``site_table``, ``pairs``,
+``domain``, and ``.core``. Public Lua names use underscores.
+
+Scripts that mention ``readFrameOnlyOne``, ``functionScript``, or
+``trajectory`` as a global expect the 2020 driver. Rewrite them to
+``(require :dseams)``. ``example_lua/fennel/script.fnl`` is that older
+shape.
+
+``lua/dseams.fnl``
+------------------
+
+``lua/dseams.fnl`` wraps that table with kebab-case names such as
+``neighbors-pair``, ``running-cn``, ``chill-plus``, ``directed-hbonds``,
+``hbond-lifetime``, and ``site-table``; it
+re-exports ``.core``. Load it with ``fennel.dofile`` under a name that is
+not ``dseams``, so the inner ``(require :dseams)`` still hits the Lua
+module:
+
+.. code:: fennel
+
+    (local fennel (dofile "src/include/external/fennel/fennel.lua"))
+    (local dseams (fennel.dofile "lua/dseams.fnl"))
+    (local cloud (dseams.read "input/traj/exampleTraj.lammpstrj" {:type 2}))
+    (print (dseams.chill-plus cloud {:cutoff 3.5 :type 2}))
+
+Putting ``lua/?.fnl`` on ``fennel.path`` and then ``(require :dseams)``
+would compile ``dseams.fnl`` as ``dseams`` and load that file as
+itself. Do not do that.
+
+meson installs ``dseams.fnl`` next to ``dseams.lua`` under
+``share/luadseams/lua/``. Nix does not symlink it into the versioned
+``share/lua/`` tree. After ``meson install``, pass the installed path
+to ``fennel.dofile``.
+
+``(require :yoda)`` aliases the Lua module. Prefer ``(require :dseams)``.
+
+See also
+--------
+
+- `Read a dump and classify <../tutorials/read-and-classify.rst>`_
+
+- `Embed in a Lua host <embed-lua.rst>`_
+
+- `Install the library <install.rst>`_
+
+---
+
+<!-- source: docs/source/howto/index.rst -->
+
+=============
+How-to Guides
+=============
+
+
+
+How-to Guides
+-------------
+
+How-to guides are goal-oriented. Use them to solve specific problems.
+
+Available How-tos
+~~~~~~~~~~~~~~~~~
+
+.. table::
+
+    +------------------------------------------+------------------------------------------------------+
+    | Guide                                    | Description                                          |
+    +==========================================+======================================================+
+    | `Install the library <install.rst>`_     | Build ``dseams_core.so`` and put it on ``LUA_CPATH`` |
+    +------------------------------------------+------------------------------------------------------+
+    | `Call dseams from Fennel <fennel.rst>`_  | ``(require :dseams)`` and kebab-case wrappers        |
+    +------------------------------------------+------------------------------------------------------+
+    | `Embed in a Lua host <embed-lua.rst>`_   | Load the module from a process that owns ``main``    |
+    +------------------------------------------+------------------------------------------------------+
+    | `FAQ <faq.rst>`_                         | Short answers                                        |
+    +------------------------------------------+------------------------------------------------------+
+    | `Troubleshooting <troubleshooting.rst>`_ | Common failures and fixes                            |
+    +------------------------------------------+------------------------------------------------------+
+
+Structure
+~~~~~~~~~
+
+Each how-to guide follows this structure:
+
+1. Problem statement
+
+2. Solution with code examples
+
+3. See also links
+
+Getting Help
+~~~~~~~~~~~~
+
+- `Tutorials <../tutorials/index.rst>`_ - Learn from scratch
+
+- `Lua surface <../reference/lua.rst>`_ - API documentation
+
+- `Explanation <../explanation/index.rst>`_ - Understand concepts
+
+---
+
+<!-- source: docs/source/howto/install.rst -->
+
+===================
+Install the library
+===================
+
+
+.. contents::
+
+
+Problem
+-------
+
+You need ``require("dseams")`` to resolve in a ``lua`` process. That
+takes two files: the helpers (``lua/dseams.lua``) and the compiled
+module (``dseams_core.so``). This page is how meson builds the
+``.so``, where an install puts both files, and how Lua finds them.
+
+This tree builds no ``yodaStruct`` executable. The engine CLI is
+``seams`` in `seams-core <https://github.com/d-SEAMS/seams-core>`_.
+
+What meson emits
+----------------
+
+The meson project name is ``luadseams``. The only compile target is
+the shared module ``dseams_core`` (``src/lua_api.cpp`` and
+``src/luaopen.cpp``), with ``name_prefix`` empty, so the file on disk
+is ``dseams_core.so``. The C entry is ``luaopen_dseams_core``.
+
+seams-core is a meson subproject, linked static, with
+``with_python=false``, ``with_tests=false``, ``with_cli=false``, and
+``with_lua=disabled``. This library does not grow a second engine
+CLI.
+
+Lua is probed as ``lua-5.4``, ``lua5.4``, ``lua-5.3``, ``lua5.3``, then
+``lua``, each ``>=5.3,<5.5`` and with a visible ``lua.h``. The wrap
+(``lua-5.4``) is last. ``--wrap-mode=nofallback`` disables that wrap.
+The build writes a ``lua.hpp`` that includes those headers by
+absolute path so sol does not pick a distro 5.5 ``lua.hpp``.
+
+Installed data (meson ``install: true`` on the module, plus
+``install_data``):
+
+.. table::
+
+    +----------------------------------------------+----------------------------------+
+    | artifact                                     | default destination              |
+    +==============================================+==================================+
+    | ``dseams_core.so``                           | ``$prefix/lib/dseams_core.so``   |
+    +----------------------------------------------+----------------------------------+
+    | ``dseams.lua``, ``yoda.lua``, ``dseams.fnl`` | ``$prefix/share/luadseams/lua/`` |
+    +----------------------------------------------+----------------------------------+
+    | vendored ``fennel.lua``                      | ``$prefix/share/luadseams/``     |
+    +----------------------------------------------+----------------------------------+
+
+meson does not rewrite Lua's default ``package.path``. You set
+``LUA_PATH`` and ``LUA_CPATH``, or you symlink into a versioned Lua
+tree.
+
+In-tree build
+-------------
+
+From the repository root:
+
+.. code:: bash
+
+    meson setup bbdir --wrap-mode=nofallback
+    meson compile -C bbdir
+    export LUA_PATH="$PWD/lua/?.lua;;"
+    export LUA_CPATH="$PWD/bbdir/?.so;;"
+    lua example_lua/library/read.lua
+
+The meson test ``dseams_library_read`` sets those two variables the
+same way and runs ``example_lua/library/read.lua`` with
+``workdir`` at the source root.
+
+meson install
+-------------
+
+.. code:: bash
+
+    meson setup bbdir --wrap-mode=nofallback --prefix="$PWD/prefix"
+    meson compile -C bbdir
+    meson install -C bbdir
+    export LUA_PATH="$PWD/prefix/share/luadseams/lua/?.lua;;"
+    export LUA_CPATH="$PWD/prefix/lib/?.so;;"
+    lua example_lua/library/read.lua
+
+``require("dseams")`` loads ``dseams.lua``, which calls
+``require("dseams_core")``. ``package.cpath`` must match
+``dseams_core.so`` (no ``lib`` prefix). A ``cpath`` of
+``$prefix/lib/lua/5.4/?.so`` does not find
+``$prefix/lib/dseams_core.so`` unless you add a symlink.
+
+Nix
+---
+
+The flake package installs the meson layout, then:
+
+- symlinks ``dseams.lua`` and ``yoda.lua`` into
+  ``$out/share/lua/${luaversion}/``
+
+- symlinks ``dseams_core.so`` into ``$out/lib/lua/${luaversion}/``
+  when the file exists
+
+- writes a setup-hook that prepends
+  ``$out/share/luadseams/lua/?.lua`` to ``LUA_PATH`` and
+  ``$out/lib/?.so`` to ``LUA_CPATH``
+
+``nix develop`` sets those two variables to the installed library:
+
+.. code:: bash
+
+    nix build
+    nix develop
+    lua example_lua/library/read.lua
+
+``dseams.fnl`` is installed under ``share/luadseams/lua/``. It is not
+on the versioned ``share/lua/`` path. Load kebab-case wrappers with
+``fennel.dofile`` on that file; see `Fennel <fennel.rst>`_.
+
+How require finds the module
+----------------------------
+
+.. code:: lua
+
+    local dseams = require("dseams")  -- lua/dseams.lua via LUA_PATH
+    -- that file does:
+    --   local core = require("dseams_core")  -- dseams_core.so via LUA_CPATH
+
+``require("yoda")`` is ``lua/yoda.lua``, which returns
+``require("dseams")``.
+
+Optional readers are whatever seams-core compiled. That subproject
+probes pkg-config and, unless wrap fallbacks are disabled, can build
+readcon-core from its wrap when no system copy is installed.
+``chemfiles`` turns on PDB, GRO, and DCD. ``readcon-core`` turns on
+``.con``. Either library may be absent; the build still produces
+LAMMPS and XYZ reads. This binding does not probe those libraries
+itself. ``dseams.has_readcon()`` and ``dseams.has_chemfiles()`` follow
+the ``SEAMS_HAS_READCON`` and ``SEAMS_HAS_CHEMFILES`` macros on the
+linked engine.
+
+- ``dseams.has_readcon()`` is true only when that engine has
+  readcon-core, which registers ``core.readCon``
+
+- ``dseams.has_chemfiles()`` is true only when that engine has
+  chemfiles, which registers ``core.readChemfiles``
+
+``dseams.read`` errors with a clear message when you pass ``.con`` /
+``.pdb`` / ``.gro`` / ``.dcd`` and the matching query is false. LAMMPS
+dumps and ``.xyz`` do not need those backends.
+
+Verification
+------------
+
+.. code:: bash
+
+    lua -e 'print(require("dseams").read ~= nil)'
+    lua example_lua/library/read.lua
+
+The second command prints ``dseams_lib nop=250`` when the shipped
+dump path resolves.
+
+Next steps
+----------
+
+- `Quickstart <../quickstart.rst>`_ - First ``require``
+
+- `Read a dump and classify <../tutorials/read-and-classify.rst>`_ - CHILL+ and cages
+
+- `Embed in a Lua host <embed-lua.rst>`_ - Load the ``.so`` from C
+
+- `Troubleshooting <troubleshooting.rst>`_ - ``module not found`` and empty clouds
+
+---
+
+<!-- source: docs/source/howto/troubleshooting.rst -->
+
+===============
+Troubleshooting
+===============
+
+
+.. contents::
+
+
+Troubleshooting
+---------------
+
+Common problems and their solutions.
+
+Installation Issues
+~~~~~~~~~~~~~~~~~~~
+
+Problem: module 'dseams' not found
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** ``package.path`` does not contain ``dseams.lua``.
+
+****Solution:****
+
+.. code:: bash
+
+    # In-tree
+    export LUA_PATH="$PWD/lua/?.lua;;"
+
+    # After meson install
+    export LUA_PATH="$PREFIX/share/luadseams/lua/?.lua;;"
+
+    # Nix
+    nix develop
+
+``require("dseams")`` also applies the engine twelve-factor table
+(``SEAMS_CONFIG`` or ``./seams.env``, then the environment). Installed
+Lua/Fennel roots are ``YODA_LUA_PATH`` / ``YODA_FENNEL_PATH``. Those
+keys do not replace ``LUA_PATH`` / ``LUA_CPATH`` for ``require``.
+
+Confirm the file exists at that path, then:
+
+.. code:: bash
+
+    lua -e 'print(package.path)'
+
+Problem: module 'dseams\ :sub:`core`\' not found
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** ``package.cpath`` does not contain ``dseams_core.so``.
+
+****Solution:****
+
+.. code:: bash
+
+    # In-tree meson build directory
+    export LUA_CPATH="$PWD/bbdir/?.so;;"
+
+    # After meson install (note: lib/?.so, not lib/lua/5.4/?.so)
+    export LUA_CPATH="$PREFIX/lib/?.so;;"
+
+The file name is ``dseams_core.so``, not ``libdseams_core.so``. A
+``cpath`` pattern of ``$PREFIX/lib/lua/5.4/?.so`` misses
+``$PREFIX/lib/dseams_core.so`` unless you add the Nix-style
+symlink.
+
+Problem: yodaStruct: command not found
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** This tree builds no executable.
+
+****Solution:**** Call ``require("dseams")`` from ``lua``, or call ``seams``
+in seams-core. See
+`The library, not a second CLI <../explanation/library-not-cli.rst>`_.
+
+Read Issues
+~~~~~~~~~~~
+
+Problem: empty cloud / nop=0
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** Type filter does not match the dump, or the path does
+not resolve from the current working directory.
+
+****Solution:****
+
+1. Work from the repository root for shipped examples.
+
+2. Pass the oxygen type:
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+
+1. On a LAMMPS dump, if ``opts.type`` is nil, ``dseams.read`` tries
+   type 2 then type 1. An explicit wrong type still yields an
+   empty cloud.
+
+Problem: chill\ :sub:`plus`\ returns nothing useful / empty neighbour graph
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** ``chill_plus`` and ``cages`` default ``opts.type`` to 1. A
+cloud of type-2 oxygens plus a type-1 neighbour filter is an
+empty graph.
+
+****Solution:****
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    dseams.chill_plus(cloud, {cutoff = 3.5, type = 2})
+    dseams.cages(cloud, {type = 2})
+
+Problem: readCon is not in this build (readcon-core missing)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** ``dseams.has_readcon()`` is false. seams-core was
+compiled without ``SEAMS_HAS_READCON``.
+
+****Solution:**** Use a LAMMPS dump or ``.xyz``, or rebuild with
+readcon-core on the pkg-config path. ``dseams.read`` on ``.con``
+raises this error on purpose.
+
+Problem: readChemfiles is not in this build (chemfiles missing)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** ``dseams.has_chemfiles()`` is false. seams-core was
+compiled without ``SEAMS_HAS_CHEMFILES``.
+
+****Solution:**** Use a LAMMPS dump or ``.xyz``, or rebuild with
+chemfiles on the pkg-config path. Suffixes ``.pdb``, ``.gro``, and
+``.dcd`` take this path.
+
+Classification Issues
+~~~~~~~~~~~~~~~~~~~~~
+
+Problem: almost every oxygen is water or unclassified
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** CHILL+ labels the four-neighbour shell. Confined water
+and poorly coordinated oxygens land in ``water`` or
+``unclassified``.
+
+****Solution:**** Print the histogram and add the counts. They sum to
+``cloud.nop``. This tree does not pin a particular split. A
+``water``-heavy result is a classification, not a crash.
+
+Problem: cages hc=0 ddc=0
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** Seeded affiliation found no accepted hexagonal cage or
+double-diamond cage. An empty strict (mutual) pass accepts
+nothing.
+
+****Solution:**** Zero is valid. The shipped ``exampleTraj.lammpstrj``
+is confined water, not a bulk ice lattice. Do not expect HC / DDC
+counts to match the CHILL+ histogram.
+
+Fennel Issues
+~~~~~~~~~~~~~
+
+Problem: (require :dseams) loops or loads the wrapper as itself
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** ``lua/?.fnl`` is on ``fennel.path``, so ``(require :dseams)``
+compiles ``dseams.fnl`` instead of loading ``dseams.lua``.
+
+****Solution:**** Leave Fennel ``require`` falling through to Lua
+``package.path``. Load kebab-case wrappers with ``fennel.dofile``
+under a name that is not ``dseams``. See `Fennel <fennel.rst>`_.
+
+Problem: readFrameOnlyOne is nil
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+****Cause:**** The script expects the 2020 driver globals.
+
+****Solution:**** Rewrite to ``(require :dseams)`` and call
+``dseams.read`` / ``dseams.core.``...
+
+Common Error Messages
+~~~~~~~~~~~~~~~~~~~~~
+
+.. table::
+
+    +----------------------------------------+---------------+---------------------------------------------------------+
+    | Error                                  | Cause         | Solution                                                |
+    +========================================+===============+=========================================================+
+    | ``module 'dseams' not found``          | ``LUA_PATH``  | Point at ``lua/?.lua`` or ``share/luadseams/lua/?.lua`` |
+    +----------------------------------------+---------------+---------------------------------------------------------+
+    | ``module 'dseams_core' not found``     | ``LUA_CPATH`` | Point at the dir that holds ``dseams_core.so``          |
+    +----------------------------------------+---------------+---------------------------------------------------------+
+    | ``yodaStruct: command not found``      | no executable | ``require("dseams")`` or ``seams``                      |
+    +----------------------------------------+---------------+---------------------------------------------------------+
+    | ``empty cloud``                        | type or cwd   | ``{type = 2}``, repository root                         |
+    +----------------------------------------+---------------+---------------------------------------------------------+
+    | ``readCon is not in this build``       | no readcon    | LAMMPS / XYZ, or rebuild                                |
+    +----------------------------------------+---------------+---------------------------------------------------------+
+    | ``readChemfiles is not in this build`` | no chemfiles  | LAMMPS / XYZ, or rebuild                                |
+    +----------------------------------------+---------------+---------------------------------------------------------+
+
+Getting Help
+~~~~~~~~~~~~
+
+If these solutions do not help:
+
+1. Check `FAQ <faq.rst>`_
+
+2. Read `Lua surface <../reference/lua.rst>`_
+
+3. Open an issue on `yodaStruct <https://github.com/d-SEAMS/yodaStruct>`_
+
+Include:
+
+- meson / Nix revision
+
+- Lua version (``lua -v``)
+
+- The exact ``LUA_PATH`` and ``LUA_CPATH``
+
+- ``YODA_LUA_PATH`` / ``YODA_FENNEL_PATH`` / ``SEAMS_CONFIG`` if set
+
+- The script and the full error
+
+See Also
+~~~~~~~~
+
+- `FAQ <faq.rst>`_
+
+- `Install the library <install.rst>`_
+
+- `Read a dump and classify <../tutorials/read-and-classify.rst>`_
+
+---
+
+<!-- source: docs/source/index.rst -->
+
+======
+dseams
+======
+
+.. raw:: html
+
+   <p class="dseams-hero">
+     <img src="_static/dseams/dseams-logo.png" alt="" width="128" height="128" />
+   </p>
+
+Lua and Fennel library for the d-SEAMS C++ engine.
+
+.. grid:: 1 2 3 3
+   :gutter: 2
+   :padding: 1 1 0 0
+   :class-container: sd-text-center
+
+   .. grid-item-card:: Read
+      :link: quickstart
+      :link-type: doc
+      :class-card: sd-shadow-sm
+
+      Load a dump with ``require("dseams")``.
+
+   .. grid-item-card:: Classify
+      :link: tutorials/read-and-classify
+      :link-type: doc
+      :class-card: sd-shadow-sm
+
+      CHILL+ labels and HC / DDC cage flags.
+
+   .. grid-item-card:: Embed
+      :link: howto/embed-lua
+      :link-type: doc
+      :class-card: sd-shadow-sm
+
+      Host ``dseams_core.so`` from Lua, Fennel, or C.
+
+About
+-----
+
+This repository is a **library**. There is no ``yodaStruct`` executable.
+Call ``require("dseams")`` from Lua, or ``(require :dseams)`` from Fennel.
+The engine CLI is ``seams`` in
+`seams-core <https://github.com/d-SEAMS/seams-core>`_.
+Python is `pydseams <https://github.com/d-SEAMS/PydSEAMSlib>`_.
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    print(dseams.chill_plus(cloud, {cutoff = 3.5, type = 2}))
+
+``dseams.core`` is the compiled registrations (``dseams_core.so``).
+Helpers stay in Lua. ``require("yoda")`` still resolves to ``dseams``.
+
+Suite stack
+-----------
+
+How the Lua library, the compiled module, and the rest of d-SEAMS
+relate:
+
+.. mermaid::
+
+   flowchart TB
+     subgraph hosts["Hosts"]
+       LUA[lua]
+       FNL[Fennel]
+       EMB["C / C++ embed"]
+     end
+     subgraph lib["this repository"]
+       HELPERS["lua/dseams.lua"]
+       CORE["dseams_core.so"]
+     end
+     subgraph engine["seams-core"]
+       YDS[libyodaLib]
+       SEAMS[seams CLI]
+     end
+     subgraph py["PydSEAMSlib"]
+       PY[pydseams]
+     end
+     LUA --> HELPERS
+     FNL --> HELPERS
+     EMB --> CORE
+     HELPERS --> CORE
+     LC[linkcell]
+     LC --> YDS
+     CORE --> YDS
+     SEAMS --> YDS
+     PY --> YDS
+
+.. tip::
+
+   ``require("dseams")`` loads the helpers. Those helpers call
+   ``require("dseams_core")``. Set ``LUA_PATH`` to the Lua files and
+   ``LUA_CPATH`` to the directory that holds ``dseams_core.so``.
+
+Documentation structure
+-----------------------
+
+This documentation follows the `Diataxis <https://diataxis.fr/>`_ framework.
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Getting Started
+
+   quickstart
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Tutorials
+
+   tutorials/index
+
+.. toctree::
+   :maxdepth: 2
+   :caption: How-to
+
+   howto/index
+   howto/install
+   howto/fennel
+   howto/embed-lua
+   howto/faq
+   howto/troubleshooting
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Explanation
+
+   explanation/index
+   explanation/library-not-cli
+   explanation/frontends
+   explanation/citation
+   references
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Reference
+
+   reference/index
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Contributing
+
+   contributing/developer/index
+
+The compiled-registration appendix is `Compiled registrations <reference/lua-functions.rst>`_,
+from Doxygen of ``lua_api.hpp``.
+
+Related projects
+----------------
+
+`seams-core <https://github.com/d-SEAMS/seams-core>`_
+    C++ engine and ``seams`` CLI
+
+`pydseams <https://github.com/d-SEAMS/PydSEAMSlib>`_
+    Python Frame API on the same engine
+
+`linkcell <https://github.com/d-SEAMS/linkcell>`_
+    periodic linked-cell k-nearest neighbours
+
+`dseams.info <https://dseams.info>`_
+    Project site
+
+License
+-------
+
+MIT. Cite the `2020 JCIM paper <https://doi.org/10.1021/acs.jcim.0c00031>`_
+and the ``CITATION.cff`` in this tree. See
+`How to cite <explanation/citation.rst>`_.
+
+Indices and tables
+------------------
+
+* :ref:`genindex`
+* :ref:`search`
+
+---
+
+<!-- source: docs/source/quickstart.rst -->
+
+==========
+Quickstart
+==========
+
+
+Call ``require("dseams")`` from Lua, or ``(require :dseams)`` from
+Fennel. This tree builds no ``yodaStruct`` executable. Call ``seams``
+for the engine CLI, in
+`seams-core <https://github.com/d-SEAMS/seams-core>`_.
+
+``require("yoda")`` still resolves to ``dseams``.
+
+Prerequisites
+-------------
+
+- A Lua 5.4 interpreter on ``PATH``
+
+- meson >= 1.3, ninja, a C++20 compiler, pkg-config
+
+- Work from the repository root so the shipped dump path resolves
+
+How meson emits ``dseams_core.so``, and where an install puts it, is
+in `Install the library <howto/install.rst>`_.
+
+Meson
+-----
+
+From the repository root. ``LUA_PATH`` finds ``lua/dseams.lua``.
+``LUA_CPATH`` finds ``dseams_core.so`` in the build directory.
+
+.. code:: bash
+
+    meson setup bbdir --wrap-mode=nofallback
+    meson compile -C bbdir
+    LUA_PATH="$PWD/lua/?.lua;;" LUA_CPATH="$PWD/bbdir/?.so;;" \
+      lua example_lua/library/read.lua
+
+That script is:
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    assert(cloud.nop > 0, "empty cloud")
+    print(string.format("dseams_lib nop=%d", cloud.nop))
+
+You should see:
+
+::
+
+    dseams_lib nop=250
+
+``dseams.read`` keeps one atom type. This dump stores oxygen as
+LAMMPS type 2, so the option table is ``{type = 2}``.
+
+Nix
+---
+
+``nix develop`` sets ``LUA_PATH`` and ``LUA_CPATH`` to the installed
+library.
+
+.. code:: bash
+
+    nix build
+    nix develop
+    lua example_lua/library/read.lua
+
+Fennel
+------
+
+Fennel loads the same Lua module:
+
+.. code:: fennel
+
+    (local dseams (require :dseams))
+    (local cloud (dseams.read "input/traj/exampleTraj.lammpstrj" {:type 2}))
+    (print (dseams.chill_plus cloud {:cutoff 3.5 :type 2}))
+
+How to invoke the vendored compiler and the kebab-case wrappers in
+``lua/dseams.fnl`` is in `Fennel <howto/fennel.rst>`_.
+
+Next steps
+----------
+
+`Read a dump and classify <tutorials/read-and-classify.rst>`_
+    CHILL+ labels and cage flags on the same cloud
+
+`Install the library <howto/install.rst>`_
+    How the ``.so`` is built and found
+
+`Embed in a host <howto/embed-lua.rst>`_
+    Load ``dseams_core`` from a process that already owns ``main``
+
+---
+
+<!-- source: docs/source/reference/index.rst -->
+
+=========
+Reference
+=========
+
+
+Public ``require("dseams")`` table, then the compiled-registration
+appendix. Fennel call shape is in `Fennel <../howto/fennel.rst>`_.
+
+.. table::
+
+    +-----------------------------------------------+-----------------------------+
+    | page                                          | what it names               |
+    +===============================================+=============================+
+    | `require("dseams") <lua.rst>`_                | Public Lua helpers          |
+    +-----------------------------------------------+-----------------------------+
+    | `Compiled registrations <lua-functions.rst>`_ | ``dseams.core`` via Doxygen |
+    +-----------------------------------------------+-----------------------------+
+
+.. toctree::
+   :maxdepth: 2
+
+   lua
+   lua-functions
+
+---
+
+<!-- source: docs/source/reference/lua-functions.rst -->
+
+======================
+Compiled registrations
+======================
+
+
+Every name on ``dseams.core`` is documented on the C++ registration
+header ``src/include/internal/lua_api.hpp``. Doxygen reads that file;
+Sphinx includes the XML through Breathe. This page is not a hand list.
+
+The public ``require("dseams")`` helpers are in `require("dseams") <lua.rst>`_.
+Fennel call shape is in `Fennel <../howto/fennel.rst>`_.
+
+.. doxygengroup:: dseams_core
+   :content-only:
+   :members:
+
+---
+
+<!-- source: docs/source/reference/lua.rst -->
+
+=================
+require("dseams")
+=================
+
+
+``require("dseams")`` loads ``lua/dseams.lua`` on ``dseams_core``.
+``require("yoda")`` loads the same table.
+
+Cage flags are hexagonal cage (HC) and double-diamond cage (DDC).
+The chill bond-order classifier (CHILL) and CHILL+ return state
+names. Pair correlation here means a radial distribution function (RDF).
+
+Fennel call shape lives in `Fennel <../howto/fennel.rst>`_.
+Compiled names on ``dseams.core`` live in
+`Compiled registrations <lua-functions.rst>`_.
+
+Public names
+------------
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    local types = dseams.chill_plus(cloud, {cutoff = 3.5, type = 2})
+    local nl = dseams.core.neighListO(3.5, cloud, 2)
+
+``read``
+    suffix-dispatching loader.
+
+``has_chemfiles``
+    true when this build reads PDB, GRO, and DCD through chemfiles.
+
+``has_readcon``
+    true when this build reads ``.con`` through readcon-core.
+
+``neighbors``
+    cutoff neighbour list by atom ID.
+
+``neighbors_pair``
+    I-J cutoff neighbour list.
+
+``cn``
+    site-site coordination number.
+
+``rdf``
+    partial three-dimensional RDF.
+
+``running_cn``
+    running integral of that pair correlation.
+
+``knn``
+    k-nearest graph by atom ID.
+
+``chill_plus``
+    CHILL+ state names, no output file.
+
+``chill``
+    CHILL labels, no dump on disk.
+
+``cages``
+    seeded HC/DDC per-atom flags.
+
+``cages_by_signature``
+    closed cages selected by their face census.
+
+``guest_occupancy``
+    assign guest atoms to periodic cage centres.
+
+``fingerprint``
+    label-independent bonded-topology keys.
+
+``topology_library``
+    serialize topology keys under a label.
+
+``classify_topology``
+    name atoms from one or more key libraries.
+
+``ion_environment``
+    classify ion hydration shells by ice flags.
+
+``shell_ring_census``
+    count rings that intersect a shell.
+
+``hbonds``
+    hydrogen-bond adjacency table.
+
+``directed_hbonds``
+    donor, hydrogen and acceptor IDs and geometry.
+
+``hbond_lifetime``
+    streaming lifetime accumulator.
+
+``voronoi``
+    certified periodic cell and image-resolved face geometry.
+
+``density``
+    Cartesian number-density profile.
+
+``site_table``
+    parse a type-to-site mapping.
+
+``pairs``
+    mutual nearest cation-anion pairs.
+
+``domain``
+    largest mapped-site domain statistics.
+
+``core``
+    ``require("dseams_core")``; compiled registrations.
+
+These names form the public surface. Locals in ``lua/dseams.lua``
+(``suffix``, ``opts``) stay private. Callers may drop the option
+table. Defaults match ``lua/dseams.lua``.
+
+The engine CLI injects compiled names as globals. Library scripts
+call those names on ``dseams.core``.
+
+Calling conventions
+-------------------
+
+PointCloud userdata
+~~~~~~~~~~~~~~~~~~~
+
+Readers return a ``PointCloud`` userdata. Loading ``dseams_core``
+registers the usertype, so ``PointCloud.new()`` is a global after
+``require``. Workflow scripts pass that scratch object into the
+legacy readers.
+PointCloud userdata fields:
+
+``nop``
+    particle count.
+
+``currentFrame``
+    frame index just read.
+
+``box()``
+    box lengths, 3-number table.
+
+``boxLow()``
+    box origin, 3-number table.
+
+``iceTypes()``
+    per-particle state name strings.
+
+``iceTypes()`` yields one of ``cubic``, ``hexagonal``, ``water``,
+``interfacial``, ``clathrate``, ``interClathrate``, ``reCubic``, ``reHex``,
+``unclassified``.
+
+Tables vs userdata
+~~~~~~~~~~~~~~~~~~
+
+Compiled names that take a neighbour list or a ring list take that
+container **by value**. sol2 builds a C++ ``vector<vector<int>>`` from
+either a nested Lua table or a container userdata already on the
+stack.
+
+``sol::as_nested`` and ``sol::as_table`` wrappers hand back a Lua
+table. A raw bind of a C++ vector hands back container userdata.
+Both shapes accept ``#`` and ``ipairs``.
+
+A C++ reference parameter accepts userdata and treats a fresh
+Lua table as garbage. The nested-table getters below take the
+list by value, so both shapes bind.
+
+``bondNetworkByIndex``
+    neighbour list in; Lua table out.
+
+``getPrimitiveRings``
+    neighbour list in; container userdata out.
+
+``prismAnalysis``
+    rings plus nList in; integer out.
+
+``bulkRingNumberAnalysis``
+    ring list plus nList in; writes a histogram.
+
+A Lua table from ``dseams.neighbors`` or ``getHbondNetwork`` feeds
+those names directly. ``neighborList`` userdata binds the same way.
+
+New-style names (``neighListO``, ``ringNetwork``,
+``seededCageAffiliation``, ``getHbondNetwork*``, and the rest on
+``dseams.core``) take a table or userdata and hand back a Lua table.
+``readFrame*``, ``chillPlus_*``, and ``chill_*`` stay userdata in and
+userdata out.
+
+``neighborList`` is the spelling of ``neighListO`` that returns
+container userdata. That spelling takes a cutoff, a ``PointCloud``,
+and a type. Those compiled names skip C++ default arguments on a
+raw bind. Wrapped names spell optionals in Lua (``sol::optional``).
+Names without a Lua wrapper need every argument the bound C++
+signature requires.
+
+``read(path[, opts])``
+----------------------
+
+Suffix-dispatching loader. Returns a ``PointCloud``.
+
+..
+   # proseguard:off proselint.Uncomparables
+
+.. table::
+
+    +--------------------------------+-----------------------------------------+-----------------------------------------------------------------------------------------------------------+
+    | suffix                         | backend                                 | notes                                                                                                     |
+    +================================+=========================================+===========================================================================================================+
+    | ``.xyz``                       | ``readXYZ``                             | the file; ``opts.frame`` unused                                                                           |
+    +--------------------------------+-----------------------------------------+-----------------------------------------------------------------------------------------------------------+
+    | ``.con``                       | ``readCon``                             | missing unless this tree compiled readcon                                                                 |
+    +--------------------------------+-----------------------------------------+-----------------------------------------------------------------------------------------------------------+
+    | ``.pdb`` / ``.gro`` / ``.dcd`` | ``readChemfiles``                       | absent without chemfiles; ``opts.type`` defaults to ``-1`` (keep all)                                     |
+    +--------------------------------+-----------------------------------------+-----------------------------------------------------------------------------------------------------------+
+    | other (LAMMPS dump)            | ``readLammpsTrj`` or ``readLammpsTrjO`` | ``opts.all = true`` keeps all atoms. Otherwise ``opts.type`` selects a type; nil tries type 2 then type 1 |
+    +--------------------------------+-----------------------------------------+-----------------------------------------------------------------------------------------------------------+
+
+``opts.frame`` is the 1-based frame index (default 1). ``opts.all = true``
+calls ``core.readLammpsTrj`` and keeps every atom. Otherwise
+``opts.type`` is the LAMMPS type ID to keep. The helper has no
+region filter.
+
+A dump slice that shrinks ``nop`` is
+``dseams.core.readLammpsTrjreduced(path, frame, type, true, lo, hi)``.
+``core.readLammpsTrjO`` takes the same five arguments after the path
+and sets ``inSlice``. ``lo == hi`` leaves that direction open.
+``{0,0,0}`` / ``{50,0,0}`` is ``x`` in ``[0, 50]``, with ``y`` and ``z`` open.
+The type argument is any LAMMPS type (the ``O`` is historical).
+
+..
+   # proseguard:on proselint.Uncomparables
+
+``neighbors(cloud[, opts])``
+----------------------------
+
+Cutoff neighbour list by atom ID. Calls
+``core.neighListO(opts.cutoff or 3.5, cloud, opts.type or 1)``.
+Hands back a Lua table of rows (self ID first).
+
+Pair neighbours
+---------------
+
+``neighbors_pair(cloud[, opts])`` returns an I-J cutoff neighbour list. Calls
+``core.neighListPair(opts.cutoff or 3.5, cloud, opts.type_i or 1, opts.type_j or 2)``. Like-type pairs reuse ``neighListO``.
+
+``cn(cloud[, opts])``
+---------------------
+
+Site-site coordination number. Calls ``core.calcCN`` with
+``opts.type_i`` (default 1), ``opts.type_j`` (default 2),
+``opts.cutoff`` (default 4.5), and ``opts.bins`` (default
+``floor(cutoff / 0.1)``). ``rhoJ`` is ``nJ / volume`` from the
+partial RDF.
+
+``rdf(cloud[, opts])``
+----------------------
+
+Partial three-dimensional radial distribution function. Calls
+``core.calcRDF3D`` with ``opts.type_i`` (default 1), ``opts.type_j``
+(default 2), ``opts.cutoff`` (default 12.0), and ``opts.bins`` (default
+``floor(cutoff / 0.05)``). Hands back ``{r = r, g = g}``.
+
+Running coordination number
+---------------------------
+
+``running_cn(cloud[, opts])`` integrates the partial ``g_IJ``.
+Shared options and defaults match ``rdf``. The call is
+``core.calcRunningCN``. Hands back ``{r = r, cn = cn}``, with
+``rhoJ = nJ / volume``.
+
+``knn(cloud[, opts])``
+----------------------
+
+..
+   # proseguard:off proselint.Uncomparables
+
+k-nearest graph by atom ID. Calls ``core.kNearestNeighbourList``.
+
+- ``opts.k`` defaults to 4
+
+- ``opts.cutoff`` (candidate cutoff) defaults to 5.0
+
+- ``opts.type`` defaults to 1
+
+- ``opts.mutual`` defaults to ``true``; the boolean ``false`` selects the union graph
+
+CHILL+
+------
+
+``chill_plus(cloud[, opts])`` builds ``neighbors(cloud, opts)``, runs
+``core.getCorrelPlus(cloud, nl, false)``, and returns
+``core.getIceTypePlusNoPrint(cloud, nl, false)`` (1-based array of
+state names). Writes no file. Mutates ``cloud``.
+
+..
+   # proseguard:on proselint.Uncomparables
+
+``chill(cloud[, opts])``
+------------------------
+
+Same pipeline with ``core.getCorrel`` and ``core.getIceTypeNoPrint``.
+Mutates ``cloud``. Writes no file.
+
+``cages(cloud[, opts])``
+------------------------
+
+..
+   # proseguard:off proselint.Uncomparables
+
+Seeded HC/DDC membership. Builds mutual and union k-nearest graphs
+(``opts.k`` 4, ``opts.cutoff`` 5.0, ``opts.type`` 1), converts each to an
+index list, keeps six-membered rings, and calls
+``core.seededCageAffiliation``. Hands back a table ``{hc = hc, ddc = ddc}``
+of per-atom flags.
+
+``opts.complete`` is the fifth argument of
+``seededCageAffiliation``. The default is ``false``. ``true`` runs the
+engine ring-adjacent walk: the last vertex of a six-ring whose
+other vertices already carry an HC or DDC label.
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    local aff = dseams.cages(cloud, {type = 2})
+    local filled = dseams.cages(cloud, {type = 2, complete = true})
+
+``cages_by_signature(cloud, spec[, opts])``
+-------------------------------------------
+
+Closed polyhedra whose faces match a ring-size census. ``spec`` is a
+comma-separated census such as ``"4:6,6:8"``, or one of the named
+signatures ``"sodalite"``, ``"alpha"``, ``"512"``, ``"51262"``, ``"hc"``, and
+``"ddc"``. The helper builds a cutoff neighbour graph with
+``opts.cutoff`` (default 3.5) and ``opts.type`` (default 1), converts it
+to cloud indices, enumerates primitive rings through ``opts.max_ring``
+(default 8), and calls ``core.findBySignature``.
+
+The result is an array of
+``{signature=, faces=, vertices=, certificate=}`` tables. The ``"hc"``
+and ``"ddc"`` names select the corresponding TUM finders.
+
+.. code:: lua
+
+    local sod = dseams.cages_by_signature(cloud, "sodalite", {type = 1})
+    print(#sod, sod[1] and #sod[1].vertices)
+
+``guest_occupancy(cloud, cages, guests[, opts])``
+-------------------------------------------------
+
+Assign guest atoms such as methane, THF, or ions to cages. ``cages``
+is an array of zero-based cloud-index lists and ``guests`` is an array
+of zero-based cloud indices. Each guest is assigned to the nearest
+periodic cage centroid within ``opts.radius`` (default 4.0).
+
+The result is
+``{guestsPerCage=, cageOfGuest=, centreDistance=, occupied=, multiply=, free=}``.
+``cageOfGuest`` contains zero-based cage indices and uses ``-1`` for a
+free guest. ``core.periodicCentroid(cloud, atoms)`` computes a centroid
+after unwrapping every cage atom to its minimum image about the first
+atom.
+
+``fingerprint(rows[, opts])``
+-----------------------------
+
+Compute label-independent topology keys for a bonded graph represented
+as index rows, such as the result of ``core.neighbourListByIndex``.
+``opts.hops`` defaults to 2 and ``opts.max_ring`` defaults to 7.
+``opts.colours`` may supply one integer class per row so vertices of
+different species cannot match.
+
+The result is
+``{key=, method=, atomKeys=, classes=, ringCensus=, hops=}``. ``method``
+is ``"nauty"`` when the engine links nauty and ``"wl"`` otherwise.
+
+``topology_library(rows, label[, opts])``
+-----------------------------------------
+
+Serialize the frame's distinct topology keys under ``label``.
+``opts.library`` may contain an existing library to extend. ``opts.hops``,
+``opts.max_ring``, and ``opts.colours`` have the same meanings and defaults
+as for ``fingerprint``.
+
+``classify_topology(rows, library[, opts])``
+--------------------------------------------
+
+Name every atom from a key-library string. ``library`` may instead be a
+Lua sequence of library strings made at different hop counts; in that
+case the deepest library containing an atom's key supplies its name and
+``opts.hops`` is ignored.
+
+The result is ``{labels=, counts=, depth=, matched=}``. An unmatched atom
+has an empty string in ``labels``, depth 0, and contributes to
+``counts.unmatched``.
+
+.. code:: lua
+
+    local lib2 = dseams.topology_library(rows, "Ic", {hops = 2})
+    local lib3 = dseams.topology_library(rows, "Ic", {hops = 3})
+    local named = dseams.classify_topology(rows, {lib2, lib3})
+    print(named.matched, named.depth[1])
+
+``ion_environment(cloud, ice, ions[, opts])``
+---------------------------------------------
+
+Classify each ion from its first water shell against ``ice``, a
+one-based per-atom boolean list. ``ions`` contains zero-based cloud
+indices. ``opts.type`` is the water atom type (default 1), and
+``opts.cutoff`` is the shell radius (default 3.5). A shell is ``"ice"``
+when every member is labelled, ``"liquid"`` when none is labelled, and
+``"front"`` otherwise.
+
+The result is
+``{ion=, shell=, iceFraction=, state=, members=, nIce=, nFront=, nLiquid=}``.
+``members[i]`` lists ion ``i``'s shell.
+
+``shell_ring_census(rings, shell[, opts])``
+-------------------------------------------
+
+Count rings that have at least one vertex in ``shell``. ``rings`` and
+``shell`` contain zero-based cloud indices, as returned by
+``core.ringNetwork`` and ``ion_environment``. Rings larger than
+``opts.max_ring`` (default 7) are ignored. ``census[s + 1]`` is the count
+of rings of size ``s``. Passing ``env.members[i]`` as ``shell`` gives the
+hydration-shell ring census for ion ``i``.
+
+``seededCageAffiliation(strictRings, strictNList, permRings, permNList[, ringAdjacentCompletion])``
+---------------------------------------------------------------------------------------------------
+
+Compiled name on ``dseams.core``. Mutual-graph seeds, permissive-graph
+fill. Hands back ``{hc = hc, ddc = ddc}``, each a 1-based array of
+per-atom flags of length ``cloud.nop``.
+
+Those per-atom flags are the return table.
+``seededCageAffiliation`` takes the four ring and neighbour
+arguments by value. A nested Lua table and a container
+userdata both bind.
+
+The fifth argument is ``ringAdjacentCompletion``, a boolean that
+defaults to ``false`` when the call drops it. Pass ``true`` and the
+accepted labels go through ``ring::ringAdjacentCompletion`` on the
+permissive six-rings. HC flags and DDC flags run as two walks. The
+walk is the all-but-one rule: a six-ring whose vertices all carry
+that cage label but one fills the last vertex, and the walk
+repeats until a fixed point.
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local core = dseams.core
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    local strict = core.neighbourListByIndex(
+      cloud, core.kNearestNeighbourList(cloud, 4, 5.0, 2, true)
+    )
+    local union = core.neighbourListByIndex(
+      cloud, core.kNearestNeighbourList(cloud, 4, 5.0, 2, false)
+    )
+    local function six(rings)
+      local out = {}
+      for _, ring in ipairs(rings) do
+        if #ring == 6 then out[#out + 1] = ring end
+      end
+      return out
+    end
+    local strict_rings = six(core.ringNetwork(strict, 6))
+    local union_rings = six(core.ringNetwork(union, 6))
+    local aff = core.seededCageAffiliation(strict_rings, strict, union_rings, union)
+    local filled = core.seededCageAffiliation(
+      strict_rings, strict, union_rings, union, true
+    )
+
+``dseams.cages`` passes ``opts.complete or false`` as that fifth
+argument. ``example_lua/library/topology.lua`` calls the compiled
+name with ``true``.
+
+..
+   # proseguard:on proselint.Uncomparables
+
+Worked example: the legacy ring chain
+-------------------------------------
+
+``legacy_chain.lua`` under ``example_lua/library/`` is the
+worked example for the by-value getters. The script reads
+``input/traj/exampleTraj.lammpstrj`` (oxygen type 2). A neighbour
+table comes from ``dseams.neighbors``, then feeds
+``getHbondNetwork``, ``bondNetworkByIndex``, ``getPrimitiveRings``, and
+``prismAnalysis``. ``neighborList`` userdata binds those names too.
+Both paths agree on the ring count. ``prismAnalysis`` writes
+``topoINT/nPrisms.dat``.
+
+..
+   # proseguard:off proselint.Uncomparables
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local core = dseams.core
+    local path = "input/traj/exampleTraj.lammpstrj"
+    local cloud = dseams.read(path, {type = 2})
+    local nList = dseams.neighbors(cloud, {cutoff = 3.5, type = 2})
+    local hbn = core.getHbondNetwork(path, cloud, nList, 1, 1)
+    local byIndex = core.bondNetworkByIndex(cloud, hbn)
+    local rings = core.getPrimitiveRings(byIndex, 6)
+    local out = assert(os.tmpname())
+    os.remove(out)
+    assert(os.execute("mkdir -p " .. out))
+    core.prismAnalysis(out .. "/", rings, byIndex, cloud, 6, 1, 1, 1, false)
+
+..
+   # proseguard:on proselint.Uncomparables
+
+The meson test name is ``dseams_legacy_chain``. From a configured
+build directory:
+
+.. code:: bash
+
+    meson test -C bbdir dseams_legacy_chain
+
+``hbonds(cloud[, opts])``
+-------------------------
+
+Hydrogen-bond adjacency for the selected sites. The neighbour graph
+uses ``opts.cutoff`` (default 3.5) and ``opts.type`` (default 1).
+
+- With ``opts.path``, the helper reads hydrogens from that trajectory;
+  ``opts.frame`` defaults to 1 and ``opts.h_type`` defaults to 1.
+
+- With ``opts.h_cloud``, the helper uses the supplied hydrogen
+  ``PointCloud`` instead.
+
+- ``opts.dist`` and ``opts.angle`` use the engine defaults 2.42 and 30.0
+  when dropped.
+
+Hands back a nested Lua table. Supplying neither ``path`` nor
+``h_cloud`` is an error.
+
+``directed_hbonds(cloud, opts)``
+--------------------------------
+
+Read the cloud with ``all = true``. Required ``opts.donor_types`` and
+``opts.acceptor_types`` are integer arrays of heavy-atom species. The
+hydrogen species ``opts.h_type`` defaults to 2. ``cutoff``, ``dist`` and
+``angle`` default to 3.5 angstroms, 2.42 angstroms and 30 degrees.
+Setting ``exclude_same_mol = false`` permits intramolecular bonds.
+The result is an array of tables with persistent atom IDs ``donor``,
+``hydrogen``, ``acceptor``, distances ``d_DA``, ``d_AH``, and angle ``angle``.
+
+``hbond_lifetime(opts)``
+------------------------
+
+Creates a native streaming accumulator. The required options are
+``max_lag`` (saved frames; zero retains all lags) and ``dt`` (time
+between saved frames). ``origin_stride`` defaults to 1 and ``directed``
+defaults to true. The object is collected by Lua.
+
+``lifetime:push(edges)``
+    add an array of tables containing integer
+    ``donor`` and ``acceptor`` IDs. Pass an empty table for an empty frame.
+
+``lifetime:curve()``
+    return arrays ``lag_time``, ``intermittent``,
+    ``continuous``, and ``n_origins`` (eligible origin frames per lag).
+
+`Measure hydrogen-bond geometry and lifetimes <../tutorials/hydrogen-bonds.rst>`_
+shows the trajectory loop and interpretation.
+
+``voronoi(cloud[, opts])``
+--------------------------
+
+Tessellates the selected generators in their periodic box.
+``seed_radius`` is the initial radius in angstrom (zero estimates the
+mean site spacing). The certified result contains ``volumes``,
+``surface_areas``, ``site_offsets``, ``face_areas``, ``neighbours``,
+``shifts``, ``face_offsets``, and ``vertex_offsets``. Neighbour indices
+are one-based; offsets count faces and vertices from zero.
+
+See `Measure periodic Voronoi geometry <../tutorials/voronoi.rst>`_
+for a one-site example and face inspection.
+
+``density(cloud[, opts])``
+--------------------------
+
+..
+   # proseguard:off rgoswami.ReviewRegister
+
+Cartesian number density along ``opts.axis``: ``"x"``, ``"y"``, ``"z"``,
+or the matching zero-based index. The default direction is ``"z"``.
+``opts.bins`` defaults to that span divided into about 0.1
+length-unit bins.
+
+- Type mode uses ``opts.type`` (default 0) and returns
+  ``{centres = centres, rho = rho, axis = axis, atom_type = atom_type}``.
+
+- Site mode requires both ``opts.table`` and ``opts.kind`` and returns
+  ``{centres = centres, rho = rho, axis = axis, site_kind = site_kind}``.
+
+..
+   # proseguard:on rgoswami.ReviewRegister
+
+Site mapping table
+------------------
+
+``site_table(spec)`` parses a comma-separated mapping such as
+``"1=cationHead,2=anion,3=tail"``. That call yields a ``SiteTable``
+userdata accepted by ``density``, ``pairs``, and ``domain``. Site kinds
+live on ``dseams.core.Kind`` (alias ``SiteKind``), including ``polar``
+and ``apolar``.
+
+``pairs(cloud, opts)``
+----------------------
+
+Requires ``opts.table``. Maps the cloud to ionic sites and returns
+mutual nearest unlike pairs as
+``{pairs = pairs, count = count, n_cation = n_cation, n_anion = n_anion}``.
+Each pair contains the original atom IDs.
+
+``domain(cloud, opts)``
+-----------------------
+
+Requires ``opts.table`` and ``opts.kind``. The graph joins mapped sites
+within ``opts.cutoff`` (default 3.5). Hands back
+``{site_kind = site_kind, n = n, largest = largest, percolation = percolation}``.
+``n`` is the selected site count and ``percolation = largest / n``.
+
+``core``
+--------
+
+``require("dseams_core")`` returns this table. Every name from
+``luaApi::registerAll`` (``src/lua_api.cpp``) lives here.
+
+Usertypes (``PointCloud``, ``RingUpdater``, ``AffiliationUpdater``) live
+on the Lua state, off this table. ``RingUpdater.new(6)`` works after
+``require``.
+
+Signatures for every compiled name live in
+`Compiled registrations <lua-functions.rst>`_.
+
+---
+
+<!-- source: docs/source/references.rst -->
+
+==========
+References
+==========
+
+
+.. bibliography::
+   :all:
+
+---
+
+<!-- source: docs/source/tutorials/hydrogen-bonds.rst -->
+
+============================================
+Measure hydrogen-bond geometry and lifetimes
+============================================
+
+
+Use d-SEAMS :cite:p:`goswamiDSEAMSDeferredStructural2020` to identify
+water hydrogen bonds. Build the library with the `quickstart <../quickstart.rst>`_, then
+run this example from the yodaStruct checkout. It reads the shipped mixed
+TIP4P frame. LAMMPS type 2 is oxygen and type 1 is hydrogen in this dump.
+
+Build the hydrogen-bond network
+-------------------------------
+
+Load the oxygen positions with ``dseams.read``. Give ``dseams.hbonds`` the
+same file and frame so it can read the hydrogens and associate them with
+their parent waters.
+
+Save this as ``water_bonds.lua``.
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local path = "input/traj/exampleTraj.lammpstrj"
+    local oxygens = dseams.read(path, {frame = 1, type = 2})
+    local network = dseams.hbonds(oxygens, {
+      path = path,
+      frame = 1,
+      type = 2,
+      h_type = 1,
+      cutoff = 3.5,
+    })
+
+    local pairs = 0
+    for _, row in ipairs(network) do
+      local oxygen = row[1]
+      for j = 2, #row do
+        if oxygen < row[j] then
+          pairs = pairs + 1
+        end
+      end
+    end
+
+    print(string.format("%d oxygens, %d hydrogen-bonded pairs", #network, pairs))
+
+.. code:: bash
+
+    lua water_bonds.lua
+
+::
+
+    250 oxygens, 460 hydrogen-bonded pairs
+
+Read the table
+--------------
+
+The first value in each row is the centre oxygen's atom ID. The remaining
+values are its hydrogen-bonded partners. Each pair appears in both oxygen
+rows. Counting from the smaller atom ID counts that pair once. A row with
+only its centre ID has no hydrogen-bonded partners.
+
+For another trajectory, use its oxygen and hydrogen type IDs and keep the
+same frame number in both calls. The cutoff is the oxygen neighbour
+distance in angstroms. The default hydrogen-to-acceptor cutoff is
+2.42 angstroms and the default angle cutoff is 30 degrees.
+
+Identify directed bonds
+-----------------------
+
+The adjacency table counts each bonded pair twice, and does not retain
+the donor-hydrogen-acceptor direction. Read all atom types and choose
+the heavy-atom donor and acceptor types independently. The small dimer
+fixture contains exactly one directed bond with persistent IDs 11,
+12, and 21.
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local frame = dseams.read("input/traj/water-dimer.lammpstrj", {all = true})
+    local edges = dseams.directed_hbonds(frame, {
+      donor_types = {2}, acceptor_types = {2}, h_type = 1,
+    })
+    local bond = edges[1]
+    print(bond.donor, bond.hydrogen, bond.acceptor)
+
+::
+
+    11  12  21
+
+Each row includes ``d_DA`` and ``d_AH`` (distances in angstroms) and
+``angle`` (acceptor-first degrees, zero for a linear bond). Different
+donor and acceptor type sets let a mixed trajectory distinguish
+water-water from water-framework hydrogen bonds.
+
+Measure persistence over saved frames
+-------------------------------------
+
+Create a native lifetime accumulator. ``dt`` is the spacing of saved
+frames, not the integration step; ``max_lag`` counts saved frames. Push
+an empty table when no bonds exist. Duplicate donor-acceptor pairs
+count once per frame.
+
+Save the directed-bond block and this block together as
+``water_lifetime.lua``. The three pushes represent a synthetic sequence
+in which the bond is present, absent, and then present again.
+
+.. code:: lua
+
+    local lifetime = dseams.hbond_lifetime({max_lag = 2, dt = 0.5})
+    lifetime:push(edges)
+    lifetime:push({})
+    lifetime:push(edges)
+    local curve = lifetime:curve()
+    print("lag(ps) intermittent continuous origins")
+    for i, lag in ipairs(curve.lag_time) do
+      print(string.format("%.1f %.6f %.6f %d", lag,
+        curve.intermittent[i], curve.continuous[i], curve.n_origins[i]))
+    end
+
+.. code:: bash
+
+    lua water_lifetime.lua
+
+::
+
+    11  12  21
+    lag(ps) intermittent continuous origins
+    0.0 1.000000 1.000000 3
+    0.5 0.000000 0.000000 2
+    1.0 1.000000 0.000000 1
+
+.. figure:: ../_static/hbond-break-return.svg
+   :alt: Intermittent and continuous lifetime curves for a bond that breaks and reforms.
+
+   Intermittent correlation recovers when the pair reforms at 1 ps;
+   continuous survival does not.
+
+The intermittent correlation counts a pair if it exists at the origin
+and lag, even if it breaks in between. Continuous survival requires
+the pair at every saved frame in the interval. The ``n_origins`` array
+counts eligible origin frames for each lag. Breaks shorter than the
+frame spacing are unresolved.
+
+For a trajectory with ``nframes`` saved frames, replace the synthetic
+pushes with the following loop. Set ``path`` to your trajectory, and
+choose the time spacing and species IDs that match your simulation.
+
+.. code:: lua
+
+    local lifetime = dseams.hbond_lifetime({max_lag = 20, dt = 0.5})
+    for i = 1, nframes do
+      local frame = dseams.read(path, {frame = i, all = true})
+      local edges = dseams.directed_hbonds(frame, {
+        donor_types = {2}, acceptor_types = {2}, h_type = 1,
+      })
+      lifetime:push(edges)
+    end
+    local curve = lifetime:curve()
+
+Use atom IDs that are consistent throughout the trajectory. Set a
+positive maximum lag for long trajectories to bound the accumulator's
+memory.
+
+Fennel
+------
+
+Fennel calls the same compiled accumulator, through the kebab-case
+wrappers from ``lua/dseams.fnl``. Save this as ``water_lifetime.fnl``.
+
+.. code:: fennel
+
+    (local fennel (dofile "src/include/external/fennel/fennel.lua"))
+    (local dseams (fennel.dofile "lua/dseams.fnl"))
+    (local frame (dseams.read "input/traj/water-dimer.lammpstrj" {:all true}))
+    (local edges (dseams.directed-hbonds frame
+      {:donor_types [2] :acceptor_types [2] :h_type 1}))
+    (local lifetime (dseams.hbond-lifetime {:max_lag 2 :dt 0.5}))
+    (: lifetime :push edges)
+    (: lifetime :push [])
+    (: lifetime :push edges)
+    (local curve (: lifetime :curve))
+    (print (. curve.intermittent 3) (. curve.continuous 3))
+
+.. code:: bash
+
+    lua -e 'dofile("src/include/external/fennel/fennel.lua").dofile("water_lifetime.fnl")'
+
+::
+
+    1.0  0.0
+
+See the `References <../references.rst>`_ for publications.
+
+---
+
+<!-- source: docs/source/tutorials/index.rst -->
+
+=========
+Tutorials
+=========
+
+
+Tutorials are learning-oriented. The flagship path is
+``dseams.read`` to ``dseams.chill_plus`` to ``dseams.cages``.
+
+Available tutorials
+-------------------
+
+.. table::
+
+    +----------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Tutorial                                                             | Description                                                       |
+    +======================================================================+===================================================================+
+    | `Read a dump and classify <read-and-classify.rst>`_                  | Load the shipped LAMMPS dump, run CHILL+, and flag HC / DDC cages |
+    +----------------------------------------------------------------------+-------------------------------------------------------------------+
+    | `Measure hydrogen-bond geometry and lifetimes <hydrogen-bonds.rst>`_ | Identify donor and acceptor IDs, then measure persistence         |
+    +----------------------------------------------------------------------+-------------------------------------------------------------------+
+    | `Measure ion coordination and density <radial-structure.rst>`_       | Compare neighbour counts and slab densities from Lua and Fennel   |
+    +----------------------------------------------------------------------+-------------------------------------------------------------------+
+    | `Measure periodic Voronoi geometry <voronoi.rst>`_                   | Inspect volumes, surface areas and image-resolved faces           |
+    +----------------------------------------------------------------------+-------------------------------------------------------------------+
+
+.. toctree::
+   :maxdepth: 1
+
+   read-and-classify
+   hydrogen-bonds
+   radial-structure
+   voronoi
+
+How-tos solve a goal you already have. Reference names the Lua
+table. Explanation is why this tree is a library.
+
+Getting help
+------------
+
+`How-to guides <../howto/index.rst>`_
+    solve a specific task
+
+`Lua surface <../reference/lua.rst>`_
+    live names
+
+`Explanation <../explanation/index.rst>`_
+    why there is no second CLI
+
+---
+
+<!-- source: docs/source/tutorials/radial-structure.rst -->
+
+====================================
+Measure ion coordination and density
+====================================
+
+
+Use the d-SEAMS library :cite:p:`goswamiDSEAMSDeferredStructural2020` to
+measure the radial distribution from cations to anions, count unlike
+neighbours in a shell, and count cations from a slab density profile.
+
+Follow the `quickstart <../quickstart.rst>`_ to load the library.
+Run the examples from the yodaStruct checkout. The shipped
+``input/traj/tiny-ions.lammpstrj`` frame has two cations of type 1 and two
+anions of type 2 in a periodic cube with 10 Å sides.
+
+Read both ion types and measure their coordination
+--------------------------------------------------
+
+Pass ``all = true`` to keep both types. ``type_i`` identifies the central
+sites and ``type_j`` identifies their neighbours. The RDF is dimensionless
+and the running coordination is the mean number of type-2 sites within
+each shell's outer edge per type-1 site. Both Lua functions return shell
+centres in ``r``. For uniform bins, multiply the one-based bin index by
+the bin width to get its outer edge.
+
+Save the two Lua blocks together as ``ion_structure.lua`` and run
+``lua ion_structure.lua``. Use a 4 Å RDF range and eight bins. Distances
+use the minimum image in the periodic cube. Each cation is :math:`\sqrt{2}` Å
+from its nearest anion, so the running count in the third bin, with
+outer edge 1.5 Å, is one.
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/tiny-ions.lammpstrj", {all = true})
+    assert(cloud.nop == 4)
+
+    local options = {type_i = 1, type_j = 2, cutoff = 4.0, bins = 8}
+    local rdf = dseams.rdf(cloud, options)
+    local running = dseams.running_cn(cloud, options)
+    local shell_bin = 3
+    local shell_edge = shell_bin * options.cutoff / options.bins
+    print(string.format("RDF bins: %d", #rdf.g))
+    print(string.format("Anions within %.1f Å per cation: %.2f", shell_edge, running.cn[shell_bin]))
+
+Recover the cation count from the slab density
+----------------------------------------------
+
+This profile divides the box into two equal slabs perpendicular to z.
+``rho`` holds the number density of each slab, in Å⁻³. Multiply each
+value by its slab volume in Å³ and sum the results to recover the
+cation count.
+
+.. code:: lua
+
+    local profile = dseams.density(cloud, {type = 1, bins = 2, axis = "z"})
+    local box = cloud:box()
+    local slab_volume = box[1] * box[2] * box[3] / #profile.rho
+    local cations = (profile.rho[1] + profile.rho[2]) * slab_volume
+    print(string.format("Cations recovered from the density: %.0f", cations))
+
+::
+
+    RDF bins: 8
+    Anions within 1.5 Å per cation: 1.00
+    Cations recovered from the density: 2
+
+Read the same running coordination in Fennel
+--------------------------------------------
+
+Save this block as ``ion_structure.fnl``. Fennel loads the same Lua
+module and uses the same bin indexing.
+
+.. code:: fennel
+
+    (local dseams (require :dseams))
+    (local cloud (dseams.read "input/traj/tiny-ions.lammpstrj" {:all true}))
+    (local options {:type_i 1 :type_j 2 :cutoff 4.0 :bins 8})
+    (local running (dseams.running_cn cloud options))
+    (local shell-bin 3)
+    (local shell-edge (/ (* shell-bin options.cutoff) options.bins))
+    (print (string.format "Anions within %.1f Å per cation: %.2f"
+                          shell-edge (. running.cn shell-bin)))
+
+.. code:: bash
+
+    lua -e 'dofile("src/include/external/fennel/fennel.lua").dofile("ion_structure.fnl")'
+
+The Fennel example prints the same 1.00 anions per cation at 1.5 Å.
+
+See the `References <../references.rst>`_ for publications.
+
+---
+
+<!-- source: docs/source/tutorials/read-and-classify.rst -->
+
+==================================
+Tutorial: Read a dump and classify
+==================================
+
+    :Author: `Rohit Goswami <https://rgoswami.me>`_
+
+
+Prerequisites
+-------------
+
+- Lua 5.4 on ``PATH``
+
+- meson >= 1.3, ninja, a C++20 compiler, pkg-config
+
+- This repository, with work from the repository root so the dump
+  path resolves
+
+- The `Quickstart <../quickstart.rst>`_ build, or the meson / Nix
+  steps in Step 1
+
+Learning Objectives
+-------------------
+
+By the end of this tutorial you will be able to:
+
+1. Call ``require("dseams")`` from a stock ``lua`` process
+
+2. Read one LAMMPS dump frame into a ``PointCloud``
+
+3. Label each oxygen with ``dseams.chill_plus``
+
+4. Flag hexagonal-cage and double-diamond-cage membership with
+   ``dseams.cages``
+
+5. See why those two tables answer different questions
+
+This repository does not pin the CHILL+ histogram. Print the counts
+you get. Do not treat a ``water``-heavy split as a failed run.
+
+Step 1: Build the library
+-------------------------
+
+Meson. ``LUA_PATH`` finds ``lua/dseams.lua``. ``LUA_CPATH`` finds
+``dseams_core.so``.
+
+.. code:: bash
+
+    meson setup bbdir --wrap-mode=nofallback
+    meson compile -C bbdir
+    export LUA_PATH="$PWD/lua/?.lua;;"
+    export LUA_CPATH="$PWD/bbdir/?.so;;"
+
+Nix sets the same two variables to the installed library:
+
+.. code:: bash
+
+    nix build
+    nix develop
+
+If you already ran the `Quickstart <../quickstart.rst>`_, the
+exports (or the Nix shell) are enough. Skip the compile.
+
+Step 2: Require and read
+------------------------
+
+``input/traj/exampleTraj.lammpstrj`` is one frame of 750 atoms: 500
+of LAMMPS type 1 (hydrogen) and 250 of type 2 (oxygen). Ice
+helpers classify oxygen.
+
+The shipped reader is ``example_lua/library/read.lua``:
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    assert(cloud.nop > 0, "empty cloud")
+    print(string.format("dseams_lib nop=%d", cloud.nop))
+
+.. code:: bash
+
+    lua example_lua/library/read.lua
+
+You should see:
+
+::
+
+    dseams_lib nop=250
+
+``dseams.read`` keeps one atom type. Pass ``{type = 2}`` on this dump.
+``chill_plus`` and ``cages`` build neighbour graphs with
+``opts.type or 1``, so they need ``type = 2`` as well. A cloud of
+oxygens plus a type-1 neighbour filter is an empty graph.
+
+Step 3: Label with CHILL+
+-------------------------
+
+Save this as ``/tmp/read-and-classify.lua``. It is the rest of the
+tutorial.
+
+.. code:: lua
+
+    local dseams = require("dseams")
+
+    local cloud = dseams.read("input/traj/exampleTraj.lammpstrj", {type = 2})
+    assert(cloud.nop > 0, "empty cloud")
+
+    local box = cloud:box()
+    print(string.format("nop=%d frame=%d box={%.2f, %.2f, %.2f}",
+      cloud.nop, cloud.currentFrame, box[1], box[2], box[3]))
+
+    local types = dseams.chill_plus(cloud, {cutoff = 3.5, type = 2})
+    assert(#types == cloud.nop)
+
+    local counts = {}
+    for i = 1, #types do
+      counts[types[i]] = (counts[types[i]] or 0) + 1
+    end
+    local parts = {}
+    for name, n in pairs(counts) do
+      parts[#parts + 1] = string.format("%s=%d", name, n)
+    end
+    table.sort(parts)
+    print("chill_plus " .. table.concat(parts, " "))
+
+    local aff = dseams.cages(cloud, {type = 2})
+    assert(#aff.hc == cloud.nop and #aff.ddc == cloud.nop)
+
+    local function nflag(flags)
+      local n = 0
+      for i = 1, #flags do
+        if flags[i] and flags[i] ~= 0 then
+          n = n + 1
+        end
+      end
+      return n
+    end
+    print(string.format("cages hc=%d ddc=%d nop=%d",
+      nflag(aff.hc), nflag(aff.ddc), cloud.nop))
+
+.. code:: bash
+
+    lua /tmp/read-and-classify.lua
+
+The first line is the 250 oxygens, frame 1, and the box
+(40 x 40 x 180 Angstrom, a long z). The ice-nanotube examples in
+``example_lua/iceNanotube/`` use this dump.
+
+``dseams.chill_plus`` builds a 3.5 Angstrom cutoff neighbour list,
+runs ``getCorrelPlus``, and returns ``getIceTypePlusNoPrint``. No file
+is written. The cloud is mutated. The return value is a 1-based
+array of state names, length ``cloud.nop``.
+
+Names you can see: ``cubic``, ``hexagonal``, ``water``, ``interfacial``,
+``clathrate``, ``interClathrate``, ``unclassified``.
+
+CHILL+ looks at the four-neighbour shell. A bond with correlation
+<= -0.8 is staggered; a bond in [-0.35, 0.25] is eclipsed.
+
+- 4 staggered: cubic
+
+- 3 staggered and 1 eclipsed: hexagonal
+
+- 4 eclipsed: clathrate
+
+- 3 eclipsed: interClathrate
+
+- mixed ice-like bonds: interfacial
+
+- anything else, or not 4-coordinated: water
+
+Print the histogram. Add the counts. They sum to 250. This tree
+does not assert a particular split. A confined water dump can
+land mostly in ``water`` and ``interfacial``. That is a
+classification, not a failed run.
+
+Step 4: Flag cages
+------------------
+
+``dseams.cages`` builds two 4-nearest graphs (mutual = strict,
+union = permissive; candidate cutoff 5.0), keeps six-membered
+rings, and returns ``seededCageAffiliation``: a table
+``{hc = ..., ddc = ...}`` of per-atom flags, each length
+``cloud.nop``.
+
+- ``hc[i]`` is true when oxygen ``i`` belongs to an accepted
+  hexagonal cage.
+
+- ``ddc[i]`` is true when it belongs to an accepted double-diamond
+  cage.
+
+HC and DDC are bulk ice motifs (two basal six-rings plus
+prisms; one equatorial six-ring plus six peripherals). Seeded
+affiliation accepts a permissive-graph atom only when its
+affiliated component contains a mutual-graph seed. An empty
+strict pass accepts nothing.
+
+Print ``hc`` and ``ddc`` counts. Zero is a valid answer: this dump
+is confined water, not a bulk ice lattice.
+
+Step 5: Read both tables
+------------------------
+
+``chill_plus`` is a local bond-order label. ``cages`` is six-ring
+membership. A cubic oxygen need not sit in a DDC. An HC oxygen
+need not be labeled hexagonal. Read both tables; do not expect
+them to match.
+
+The helpers live in ``lua/dseams.lua``. The compiled names they
+call are on ``dseams.core``; see
+`Lua surface <../reference/lua.rst>`_.
+
+Complete Example Script
+-----------------------
+
+The block in Step 3 is the complete script. Save it as
+``/tmp/read-and-classify.lua`` and run it from the repository root
+with ``LUA_PATH`` and ``LUA_CPATH`` set.
+
+Fennel
+------
+
+``(require :dseams)`` is the same Lua table. Names stay
+snake\ :sub:`case`\. The vendored compiler is
+``src/include/external/fennel/fennel.lua``.
+
+.. code:: fennel
+
+    (local dseams (require :dseams))
+    (local cloud (dseams.read "input/traj/exampleTraj.lammpstrj" {:type 2}))
+    (local types (dseams.chill_plus cloud {:cutoff 3.5 :type 2}))
+    (local aff (dseams.cages cloud {:type 2}))
+    (print (string.format "nop=%d ntypes=%d nhc=%d nddc=%d"
+                          cloud.nop (length types) (length aff.hc)
+                          (length aff.ddc)))
+
+Save the snippet as ``/tmp/read-and-classify.fnl``, or run the
+shipped file ``example_lua/library/chill.fnl`` (that one stops
+after ``chill_plus``):
+
+.. code:: bash
+
+    lua -e 'local fennel = dofile("src/include/external/fennel/fennel.lua"); fennel.dofile("/tmp/read-and-classify.fnl")'
+    lua -e 'local fennel = dofile("src/include/external/fennel/fennel.lua"); fennel.dofile("example_lua/library/chill.fnl")'
+
+How Fennel finds ``dseams``, and how ``lua/dseams.fnl`` adds
+``chill-plus``, is in `Fennel <../howto/fennel.rst>`_.
+
+Troubleshooting
+---------------
+
+module 'dseams' not found
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``LUA_PATH`` does not contain ``lua/?.lua``. From the repository
+root:
+
+.. code:: bash
+
+    export LUA_PATH="$PWD/lua/?.lua;;"
+
+module 'dseams\ :sub:`core`\' not found
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``LUA_CPATH`` does not contain the build directory that holds
+``dseams_core.so``:
+
+.. code:: bash
+
+    export LUA_CPATH="$PWD/bbdir/?.so;;"
+
+empty cloud, or ``nop=0``
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You omitted ``{type = 2}`` on a dump whose oxygens are type 2, or
+you ran the script from a directory where
+``input/traj/exampleTraj.lammpstrj`` does not exist. Work from the
+repository root.
+
+cages hc=0 ddc=0
+~~~~~~~~~~~~~~~~
+
+Zero is a valid answer on this dump. Confined water need not
+contain an accepted hexagonal cage or double-diamond cage.
+
+Import-style globals (``readFrameOnlyOne`` is nil)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Scripts that mention ``readFrameOnlyOne``, ``functionScript``, or
+``trajectory`` as a global expect the 2020 driver. Rewrite them to
+``require("dseams")``. See
+`The library, not a second CLI <../explanation/library-not-cli.rst>`_.
+
+Next Steps
+----------
+
+- `Call dseams from Fennel <../howto/fennel.rst>`_ - Lisp syntax on the same table
+
+- `Embed in a Lua host <../howto/embed-lua.rst>`_ - Load the ``.so`` from your own process
+
+- `Lua surface <../reference/lua.rst>`_ - Helpers and ``dseams.core`` names
+
+- `Install the library <../howto/install.rst>`_ - How the ``.so`` is built and found
+
+Summary
+-------
+
+You learned to:
+
+1. ✓ Call ``require("dseams")`` from stock ``lua``
+
+2. ✓ Read one dump frame into a ``PointCloud``
+
+3. ✓ Label oxygens with ``dseams.chill_plus``
+
+4. ✓ Flag cage membership with ``dseams.cages``
+
+5. ✓ Treat the two tables as different questions
+
+The helpers stay in ``lua/dseams.lua``. The compiled registrations
+stay on ``dseams.core``.
+
+---
+
+<!-- source: docs/source/tutorials/voronoi.rst -->
+
+=================================
+Measure periodic Voronoi geometry
+=================================
+
+
+The ordinary Voronoi cell of a generator contains positions closer
+to that site than any other. The d-SEAMS engine
+:cite:p:`goswamiDSEAMSDeferredStructural2020` constructs certified
+periodic cells. VORO++ :cite:p:`rycroftVoro2009` describes the reference
+periodic construction.
+
+Tessellate a one-site cube
+--------------------------
+
+The provided fixture contains one generator in a periodic cube of
+side 3 Å. The six sides of its cell touch translated images of the
+same generator, so the image shifts distinguish the six neighbours.
+
+.. code:: lua
+
+    local dseams = require("dseams")
+    local cloud = dseams.read("input/traj/voronoi-one.lammpstrj", {all = true})
+    local cells = dseams.voronoi(cloud)
+    print(string.format("Volume: %.1f", cells.volumes[1]))
+    print(string.format("Surface area: %.1f", cells.surface_areas[1]))
+    print(string.format("Image faces: %d", #cells.face_areas))
+
+From the binding checkout, save this as ``measure_voronoi.lua`` and run
+``lua measure_voronoi.lua`` with the library paths from
+`quickstart <../quickstart.rst>`_.
+
+::
+
+    Volume: 27.0
+    Surface area: 54.0
+    Image faces: 6
+
+.. figure:: ../_static/voronoi-one-site.svg
+   :alt: One-site periodic cube showing a Voronoi cell and its six translated neighbouring generators.
+
+   The single periodic Voronoi cell fills its box.
+
+Inspect a periodic face
+-----------------------
+
+The ``volumes`` and ``surface_areas`` arrays are in input site order.
+``site_offsets`` delimits face rows, and ``face_offsets`` delimits vertex
+rows. Both offset arrays count from zero. The ``neighbours`` array uses
+one-based frame indices. The ``shifts`` array contains lattice image
+triples, and ``vertex_offsets`` contains Cartesian displacements from
+the owning generator (angstrom).
+
+Append this block to the script:
+
+.. code:: lua
+
+    local face = cells.site_offsets[1] + 1
+    local first = cells.face_offsets[face] + 1
+    local last = cells.face_offsets[face + 1]
+    print("Vertices on first face: " .. (last - first + 1))
+
+::
+
+    Vertices on first face: 4
+
+The initial search radius is estimated from site density. Specify
+``seed_radius`` in angstrom to change the starting radius; the native
+engine expands the search until each cell can be certified.
+For water in a pore, include framework sites if they should bound
+the water cells; then select the water generator rows.
+The inverse cell volume measures local packing, not phase identity.
+
+Fennel
+------
+
+.. code:: fennel
+
+    (local dseams (require :dseams))
+    (local cloud (dseams.read "input/traj/voronoi-one.lammpstrj" {:all true}))
+    (local cells (dseams.voronoi cloud))
+    (print (string.format "Volume: %.1f" (. cells.volumes 1)))
+
+Save the block as ``measure_voronoi.fnl`` and run it with the Fennel
+compiler as shown in `Call dseams from Fennel <../howto/fennel.rst>`_.
+
+See the `References <../references.rst>`_ for publications.

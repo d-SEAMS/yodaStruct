@@ -1,0 +1,35 @@
+# yodaStruct (dseams for Lua and Fennel)
+
+> yodaStruct provides the Lua (`require("dseams")`) and Fennel (`(require :dseams.fnl)`) bindings to the d-SEAMS molecular trajectory analysis engine: CHILL and CHILL+ ice classification, Franzblau primitive rings, hexagonal and double-diamond cages, signature cages, topological fingerprints, guest occupancy, ion environments, partial RDFs, running coordination numbers, directed hydrogen-bond lifetimes, periodic Voronoi geometry, and axial density profiles.
+
+Install with `luarocks install dseams` (or build from source with Meson and LuaRocks). Coordinates are in angstroms. The compiled C++ module is `dseams_core`; `lua/dseams.lua` and `lua/dseams.fnl` provide the idiomatic Lua and Fennel interfaces on top of it.
+
+## Documentation
+
+- [Documentation site](https://lua.dseams.info/): Overview, tutorials, how-to guides, and API reference.
+- [Full documentation bundle](https://lua.dseams.info/llms-full.txt): Single-file concatenation of this index, README, and every manual page for offline reading and single-context ingestion.
+- [Quickstart](https://lua.dseams.info/quickstart.html): Read a LAMMPS trajectory and classify ice from Lua.
+- [Read and classify](https://lua.dseams.info/tutorials/read-and-classify.html): Load trajectories and run CHILL+, rings, and cages.
+- [Hydrogen bonds](https://lua.dseams.info/tutorials/hydrogen-bonds.html): Directed hydrogen-bond detection, intermittent/continuous lifetime curves, and relaxation fits.
+- [Periodic Voronoi cells](https://lua.dseams.info/tutorials/voronoi.html): Certified periodic Voronoi volumes, surface areas, faces, and neighbour image shifts.
+- [Radial structure](https://lua.dseams.info/tutorials/radial-structure.html): Partial RDFs, running coordination numbers, and axial density profiles.
+- [Fennel how-to](https://lua.dseams.info/howto/fennel.html): Using `(require :dseams.fnl)` from Fennel.
+- [Lua API reference](https://lua.dseams.info/reference/lua.html): Complete `dseams` and `dseams_core` function reference.
+
+## Repository
+
+- [README](https://github.com/d-SEAMS/yodaStruct/blob/main/README.md): Build, LuaRocks installation, and quick examples.
+- [CHANGELOG](https://github.com/d-SEAMS/yodaStruct/blob/main/CHANGELOG.md): Release history.
+
+## Engine
+
+- [d-SEAMS/seams-core](https://github.com/d-SEAMS/seams-core): Core C++ engine, C API, and CLI.
+- [docs.dseams.info](https://docs.dseams.info): Engine manual, methods, and cross-language tutorials.
+
+## Other language bindings
+
+- [PydSEAMSlib](https://python.dseams.info/): Python.
+- [dseams-rs](https://rust.dseams.info/): Rust.
+- [Dseams.jl](https://julia.dseams.info/): Julia.
+- [dseams-r](https://r.dseams.info/): R.
+- [dseams-fortran](https://fortran.dseams.info/): Fortran.
