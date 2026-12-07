@@ -42,6 +42,7 @@ html_css_files = [
 html_js_files = []
 html_title = "dseams Lua API | Molecular Simulation Structure Analysis"
 html_baseurl = "https://lua.dseams.info/"
+html_extra_path = ["robots.txt", "llms.txt"]
 sitemap_url_scheme = "{link}"
 
 def _source_version():

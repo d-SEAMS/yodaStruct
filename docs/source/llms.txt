@@ -1,0 +1,7 @@
+# yodaStruct
+
+> Lua and Fennel scripting interface for d-SEAMS molecular dynamics structure analysis.
+
+- Documentation: https://lua.dseams.info/
+- Sitemap: https://lua.dseams.info/sitemap.xml
+- Source: https://github.com/d-SEAMS/yodaStruct
