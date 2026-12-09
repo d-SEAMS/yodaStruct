@@ -4,7 +4,7 @@ package = "dseams"
 -- import dseams_version as v
 -- cog.outl('version = "%s-1"' % v.VERSION)
 -- ]]]
-version = "2.16.3-1"
+version = "2.16.4-1"
 -- [[[end]]]
 source = {
    url = "git+https://github.com/d-SEAMS/yodaStruct.git",
@@ -12,7 +12,7 @@ source = {
    -- import dseams_version as v
    -- cog.outl('   tag = "v%s",' % v.VERSION)
    -- ]]]
-   tag = "v2.16.3",
+   tag = "v2.16.4",
    -- [[[end]]]
 }
 description = {

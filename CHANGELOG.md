@@ -10,6 +10,13 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [2.16.4] - 2026-12-08
+
+### Changed
+
+- Added `context7.json`, `robots.txt` Content-Signal, and synchronized `seams-core` lockstep to `v2.16.4`.
+
+
 ## [2.16.3] - 2026-12-05
 
 ### Added
