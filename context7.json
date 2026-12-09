@@ -1,0 +1,25 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "yodaStruct",
+  "description": "Lua (require(\"dseams\")) and Fennel ((require :dseams)) bindings for the d-SEAMS C++ molecular structure analysis engine (seams-core).",
+  "folders": [
+    "docs/orgmode",
+    "lua",
+    "src"
+  ],
+  "excludeFolders": [
+    ".git",
+    ".pixi",
+    "build",
+    "docs/source",
+    "subprojects",
+    "tests"
+  ],
+  "excludeFiles": [
+    "pixi.lock"
+  ],
+  "rules": [
+    "Documentation sources are Org-mode files under docs/orgmode/.",
+    "Use the Lua (require(\"dseams\")) and Fennel ((require :dseams)) public APIs."
+  ]
+}

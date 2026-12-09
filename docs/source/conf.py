@@ -46,6 +46,7 @@ html_js_files = []
 html_title = "dseams Lua API | Molecular Simulation Structure Analysis"
 html_baseurl = "https://lua.dseams.info/"
 sitemap_url_scheme = "{link}"
+html_extra_path = ["robots.txt", "../../llms.txt"]
 
 def _source_version():
     # Edit links must name a ref that exists in d-SEAMS/yodaStruct.
