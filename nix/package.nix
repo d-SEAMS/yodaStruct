@@ -54,7 +54,7 @@ stdenv.mkDerivation {
   # import dseams_version as v
   # cog.outl('  version = "%s";' % v.VERSION)
   # ]]]
-  version = "2.18.4";
+  version = "2.18.5";
   # [[[end]]]
 
   src = lib.fileset.toSource {

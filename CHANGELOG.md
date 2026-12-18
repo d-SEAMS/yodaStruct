@@ -10,6 +10,13 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [2.18.5] - 2026-12-18
+
+### Changed
+
+- Pin `seams-core` v2.18.5 (C ABI PLT interposition fix, updated `capi_sections`, and docs route mirroring) alongside `rgsafemath` v0.6.0 and `linkcell` v0.8.6.
+
+
 ## [2.18.4] - 2026-12-17
 
 
