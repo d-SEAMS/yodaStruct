@@ -5,6 +5,6 @@ url = https://github.com/d-SEAMS/seams-core.git
 # import dseams_version as v
 # cog.outl(f"revision = v{v.VERSION}")
 # ]]]
-revision = v2.18.8
+revision = a94e04b3bf999d335b1a77d50985bfb97eb6b9be
 # [[[end]]]
 depth = 1
