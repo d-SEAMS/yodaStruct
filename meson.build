@@ -91,6 +91,9 @@ if not lua_dep.found()
     endif
 endif
 
+# pc -I/usr/include must not outrank -I<builddir> (distro lua.hpp).
+lua_dep = lua_dep.as_system()
+
 inc = include_directories('src/include/internal', 'src/include/external')
 
 # sol does `#include <lua.hpp>` when __has_include(<lua.hpp>) is
@@ -113,27 +116,40 @@ foreach sub : lua_header_subdirs
 endforeach
 header_bases += lua_includedir
 foreach base : header_bases
-    cand = base / 'lua.h'
-    if lua_h == '' and base != '' and fs.exists(cand)
-        header_text = fs.read(cand)
-        # 5.5 headers define LUA_VERSION_MINOR_N; 5.3/5.4 do not.
-        if not header_text.contains('LUA_VERSION_MINOR_N')
-            version_ok = lua_version_num == ''
-            if not version_ok
-                foreach line : header_text.split('\n')
-                    if (
-                        line.contains('define')
-                        and line.contains('LUA_VERSION_NUM')
-                        and line.contains(lua_version_num)
-                    )
-                        version_ok = true
-                    endif
-                endforeach
+    if lua_h == '' and base != ''
+        # fs.read/fs.exists reject paths outside the source tree.
+        if fs.is_absolute(base)
+            base_abs = base
+        else
+            base_abs = meson.project_source_root() / base
+        endif
+        cand = base_abs / 'lua.h'
+        ver = cpp.get_define(
+            'LUA_VERSION_NUM',
+            prefix: '#include "' + cand + '"',
+        ).strip()
+        minor_n = cpp.get_define(
+            'LUA_VERSION_MINOR_N',
+            prefix: '#include "' + cand + '"',
+        ).strip()
+        # 5.5 defines LUA_VERSION_MINOR_N. auto accepts only 5.3/5.4.
+        if ver != '' and minor_n == ''
+            if lua_version_num == ''
+                version_ok = ver == '503' or ver == '504'
+            else
+                version_ok = ver == lua_version_num
             endif
             if version_ok
-                lua_h = cand
-                lua_lualib_h = base / 'lualib.h'
-                lua_lauxlib_h = base / 'lauxlib.h'
+                lua_lualib_cand = base_abs / 'lualib.h'
+                lua_lauxlib_cand = base_abs / 'lauxlib.h'
+                if cpp.compiles(
+                    '#include "' + lua_lualib_cand + '"\n#include "' + lua_lauxlib_cand + '"',
+                    name: 'lua sibling headers',
+                )
+                    lua_h = cand
+                    lua_lualib_h = lua_lualib_cand
+                    lua_lauxlib_h = lua_lauxlib_cand
+                endif
             endif
         endif
     endif
@@ -244,7 +260,7 @@ foreach name : ['lua' + lua_abi, 'lua-' + lua_abi, 'lua']
                 '-e', 'io.write((string.match(_VERSION, "5%.%d+")))',
                 check: false,
             )
-            if cand_abi.returncode() == 0 and cand_abi.stdout() == lua_abi
+            if cand_abi.returncode() == 0 and cand_abi.stdout().strip() == lua_abi
                 lua_exe = cand
                 lua_exe_found = true
             else

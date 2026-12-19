@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it using the metadata below."
+message: "If you use this software, please cite the d-SEAMS article in preferred-citation."
 title: "yodaStruct: Lua and Fennel front end for d-SEAMS"
 type: software
 # [[[cog
@@ -31,6 +31,7 @@ url: https://lua.dseams.info
 authors:
   - family-names: Goswami
     given-names: Rohit
+    email: rgoswami@ieee.org
     orcid: "https://orcid.org/0000-0002-2393-8056"
   - family-names: Goswami
     given-names: Amrita
@@ -46,7 +47,12 @@ preferred-citation:
       given-names: Amrita
       orcid: "https://orcid.org/0000-0001-8706-2383"
     - family-names: Singh
-      given-names: Jayant Kumar
+      given-names: Jayant K.
+      orcid: "https://orcid.org/0000-0001-8056-2115"
   journal: "Journal of Chemical Information and Modeling"
   year: 2020
+  volume: 60
+  issue: 4
+  start: 2169
+  end: 2177
   doi: "10.1021/acs.jcim.0c00031"
