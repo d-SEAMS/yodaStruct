@@ -25,10 +25,10 @@ the shared module ``dseams_core`` (``src/lua_api.cpp`` and
 ``src/luaopen.cpp``), with ``name_prefix`` empty, so the file on disk
 is ``dseams_core.so``. The C entry is ``luaopen_dseams_core``.
 
-seams-core is a meson subproject, linked static, with
-``with_python=false``, ``with_tests=false``, ``with_cli=false``, and
-``with_lua=disabled``. This library does not grow a second engine
-CLI.
+Meson links the seams-core subproject statically with ``with_tests=false``
+and ``with_cli=false``. It requires rgsafemath by default and reports
+``rgsafemath in seams-core: YES`` for a build with that backend. Building
+the bundled rgsafemath 0.9.0 requires Cargo and Rust 1.89 or newer.
 
 Lua is probed as ``lua-5.4``, ``lua5.4``, ``lua-5.3``, ``lua5.3``, then
 ``lua``, each ``>=5.3,<5.5`` and with a visible ``lua.h``. The wrap
@@ -159,6 +159,23 @@ Verification
 
 The second command prints ``dseams_lib nop=250`` when the shipped
 dump path resolves.
+
+Choose the arithmetic
+---------------------
+
+Set ``SEAMS_PRODUCT`` and ``SEAMS_SUM`` before starting Lua or the host that
+embeds it. The defaults are ``fp64`` and ``left``. To check the cubic ice
+fixture with compensated products and sums, run this from the repository
+root with the module on the Lua search path.
+
+.. code:: bash
+
+    SEAMS_PRODUCT=dot2 SEAMS_SUM=neumaier lua example_lua/library/determinism.lua
+
+The script checks every CHILL+ label and prints equal ``nop`` and ``cubic``
+counts. Run it in a separate process with ``SEAMS_PRODUCT=repro`` and
+``SEAMS_SUM=repro`` to select reproducible products and sums. The product
+requires rgsafemath 0.7.0 or newer.
 
 Next steps
 ----------

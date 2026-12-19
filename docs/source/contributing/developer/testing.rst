@@ -6,11 +6,12 @@ Testing
 Library tests
 ~~~~~~~~~~~~~
 
-From a clean clone, with Lua 5.3 or 5.4, Eigen, and BLAS/LAPACK:
+Use Lua 5.3 or 5.4, Eigen and BLAS/LAPACK. Building the bundled
+rgsafemath requires Cargo and Rust 1.89 or newer.
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     meson test -C bbdir -v --print-errorlogs
 
@@ -18,6 +19,12 @@ The suite loads ``lua/dseams.lua`` and ``bbdir/dseams_core.so`` and runs
 the scripts under ``example_lua/library/``. That covers a LAMMPS read,
 RDF, running coordination number, coordination number, the workflow
 helpers, the legacy chain, topology, and the Fennel wrappers.
+
+``dseams_dot2_neumaier``, ``dseams_ozaki_repro`` and ``dseams_repro_repro``
+each launch Lua with a distinct product and sum pair. They check every
+atom of the cubic ice fixture against the expected CHILL+ label.
+For a build that supplies dependencies through pkg-config, check the
+rgsafemath version in the Meson configure log.
 
 Reader tests
 ~~~~~~~~~~~~
