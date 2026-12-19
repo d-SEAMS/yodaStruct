@@ -428,6 +428,16 @@ if lua_exe_found
         workdir: meson.project_source_root(),
         timeout: 120,
     )
+    foreach mode, reduction : {'dot2': 'neumaier', 'repro': 'repro'}
+        test(
+            'dseams_' + mode + '_' + reduction,
+            lua_exe,
+            args: [meson.project_source_root() / 'example_lua/library/determinism.lua'],
+            env: lua_test_env + {'SEAMS_PRODUCT': mode, 'SEAMS_SUM': reduction},
+            workdir: meson.project_source_root(),
+            timeout: 120,
+        )
+    endforeach
     # Every reader test runs in every build. A built reader must read its
     # fixture; a reader left out must report false and raise its error.
     readers_lua = meson.project_source_root() / 'example_lua/library/readers.lua'
