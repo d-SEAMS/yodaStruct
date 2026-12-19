@@ -11,6 +11,12 @@ option(
     description: 'enabled fails configure when seams-core did not set SEAMS_HAS_READCON. auto follows that engine result, including its readcon-core wrap',
 )
 option(
+    'with_rgsafemath',
+    type: 'feature',
+    value: 'enabled',
+    description: 'Require rgsafemath in seams-core. auto follows the engine.',
+)
+option(
     'lua_version',
     type: 'combo',
     choices: ['auto', '5.3', '5.4'],

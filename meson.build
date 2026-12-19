@@ -11,12 +11,19 @@ version : '2.18.8',
 # dependency() for the whole build, and that cache skips the readcon-core
 # wrap fallback inside seams-core. The readers are whatever that subproject
 # compiled. It puts -DSEAMS_HAS_CHEMFILES and -DSEAMS_HAS_READCON on yds_dep.
+math_choice = 'auto'
+if get_option('with_rgsafemath').enabled()
+    math_choice = 'enabled'
+elif get_option('with_rgsafemath').disabled()
+    math_choice = 'disabled'
+endif
 seams = subproject(
     'seams-core',
     default_options: [
         'default_library=static',
         'with_tests=false',
         'with_cli=false',
+        'with_rgsafemath=' + math_choice,
     ],
 )
 # Eigen/BLAS inject -I/usr/include. Mark those as system includes so
@@ -29,6 +36,13 @@ yds_dep = seams.get_variable('yds_dep').as_system()
 cpp = meson.get_compiler('cpp')
 engine_has_chemfiles = seams.get_variable('chemfiles_dep').found()
 engine_has_readcon = seams.get_variable('readcon_dep').found()
+engine_has_math = seams.get_variable('rgsafemath_dep').found()
+if math_choice == 'enabled' and not engine_has_math
+    error('seams-core was built without rgsafemath')
+elif math_choice == 'disabled' and engine_has_math
+    error('The selected engine has rgsafemath. Use matching options for both projects.')
+endif
+summary('rgsafemath in seams-core', engine_has_math, bool_yn: true)
 if get_option('with_chemfiles').enabled() and not engine_has_chemfiles
     error('seams-core was built without chemfiles (SEAMS_HAS_CHEMFILES unset)')
 endif
