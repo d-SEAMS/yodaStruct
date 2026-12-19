@@ -5,7 +5,7 @@
   "identifier": "https://luarocks.org/modules/haozeke/dseams",
   "description": "Lua and Fennel bindings for the d-SEAMS molecular trajectory analysis engine: CHILL and CHILL+ ice classification, topological cages, primitive rings, topological fingerprints, partial RDFs, hydrogen-bond lifetimes, periodic Voronoi geometry, and axial density profiles.",
   "_cog_version": "[[[cog import dseams_version as v; cog.outl(f'  \"version\": \"{v.VERSION}\",')]]]",
-  "version": "2.18.7",
+  "version": "2.18.8",
   "_cog_version_end": "[[[end]]]",
   "datePublished": "2026-12-19",
   "license": "https://spdx.org/licenses/MIT",
