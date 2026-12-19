@@ -124,31 +124,33 @@ foreach base : header_bases
             base_abs = meson.project_source_root() / base
         endif
         cand = base_abs / 'lua.h'
-        ver = cpp.get_define(
-            'LUA_VERSION_NUM',
-            prefix: '#include "' + cand + '"',
-        ).strip()
-        minor_n = cpp.get_define(
-            'LUA_VERSION_MINOR_N',
-            prefix: '#include "' + cand + '"',
-        ).strip()
-        # 5.5 defines LUA_VERSION_MINOR_N. auto accepts only 5.3/5.4.
-        if ver != '' and minor_n == ''
-            if lua_version_num == ''
-                version_ok = ver == '503' or ver == '504'
-            else
-                version_ok = ver == lua_version_num
-            endif
-            if version_ok
-                lua_lualib_cand = base_abs / 'lualib.h'
-                lua_lauxlib_cand = base_abs / 'lauxlib.h'
-                if cpp.compiles(
-                    '#include "' + lua_lualib_cand + '"\n#include "' + lua_lauxlib_cand + '"',
-                    name: 'lua sibling headers',
-                )
-                    lua_h = cand
-                    lua_lualib_h = lua_lualib_cand
-                    lua_lauxlib_h = lua_lauxlib_cand
+        if cpp.has_header(cand)
+            ver = cpp.get_define(
+                'LUA_VERSION_NUM',
+                prefix: '#include "' + cand + '"',
+            ).strip()
+            minor_n = cpp.get_define(
+                'LUA_VERSION_MINOR_N',
+                prefix: '#include "' + cand + '"',
+            ).strip()
+            # 5.5 defines LUA_VERSION_MINOR_N. auto accepts only 5.3/5.4.
+            if ver != '' and minor_n == ''
+                if lua_version_num == ''
+                    version_ok = ver == '503' or ver == '504'
+                else
+                    version_ok = ver == lua_version_num
+                endif
+                if version_ok
+                    lua_lualib_cand = base_abs / 'lualib.h'
+                    lua_lauxlib_cand = base_abs / 'lauxlib.h'
+                    if cpp.compiles(
+                        '#include "' + lua_lualib_cand + '"\n#include "' + lua_lauxlib_cand + '"',
+                        name: 'lua sibling headers',
+                    )
+                        lua_h = cand
+                        lua_lualib_h = lua_lualib_cand
+                        lua_lauxlib_h = lua_lauxlib_cand
+                    endif
                 endif
             endif
         endif
@@ -395,6 +397,20 @@ if lua_exe_found
             meson.project_source_root() / 'example_lua/library/fennel_workflows.lua',
         ],
         env: lua_test_env,
+        workdir: meson.project_source_root(),
+        timeout: 120,
+    )
+    lua_ozaki_env = lua_test_env + {
+        'SEAMS_PRODUCT': 'ozaki-ii',
+        'SEAMS_SUM': 'repro',
+    }
+    test(
+        'dseams_ozaki_repro',
+        lua_exe,
+        args: [
+            meson.project_source_root() / 'example_lua/library/determinism.lua',
+        ],
+        env: lua_ozaki_env,
         workdir: meson.project_source_root(),
         timeout: 120,
     )
