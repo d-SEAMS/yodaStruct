@@ -7,7 +7,7 @@
   "_cog_version": "[[[cog import dseams_version as v; cog.outl(f'  \"version\": \"{v.VERSION}\",')]]]",
   "version": "2.18.5",
   "_cog_version_end": "[[[end]]]",
-  "datePublished": "2026-12-18",
+  "datePublished": "2026-12-19",
   "license": "https://spdx.org/licenses/MIT",
   "codeRepository": "https://github.com/d-SEAMS/yodaStruct",
   "issueTracker": "https://github.com/d-SEAMS/yodaStruct/issues",
