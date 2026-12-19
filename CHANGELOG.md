@@ -10,6 +10,13 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [2.18.7] - 2026-12-19
+
+### Changed
+
+- Pin `seams-core` v2.18.7 (with `rgsafemath` v0.7.0 and cross-arch double-double ring sums), guard the Meson `lua.h` header probe with `has_header`, and add a fresh-process `dseams_ozaki_repro` test exercising `SEAMS_PRODUCT=ozaki-ii` and `SEAMS_SUM=repro`.
+
+
 ## [2.18.5] - 2026-12-18
 
 ### Changed
