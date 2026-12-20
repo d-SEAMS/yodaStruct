@@ -152,8 +152,10 @@ root with the module on the Lua search path.
 SEAMS_PRODUCT=dot2 SEAMS_SUM=neumaier lua example_lua/library/determinism.lua
 #+end_src
 
-The script checks every CHILL+ label and prints equal ~nop~ and ~cubic~
-counts. Run it in a separate process with ~SEAMS_PRODUCT=repro~ and
+The script checks all 4096 CHILL+ labels. Its output includes
+~nop=4096 cubic=4096 product=dot2 sum=neumaier~. The last two fields
+echo the environment. Check the backend in the module's Meson log.
+Run the script in a separate process with ~SEAMS_PRODUCT=repro~ and
 ~SEAMS_SUM=repro~ to select reproducible products and sums. The product
 requires rgsafemath 0.7.0 or newer.
 
