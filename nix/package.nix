@@ -4,6 +4,7 @@
   meson,
   ninja,
   pkg-config,
+  python3,
   eigen,
   blas,
   lapack,
@@ -89,6 +90,7 @@ stdenv.mkDerivation {
     meson
     ninja
     pkg-config
+    python3
     lua5_4
     cargo
     rustc
