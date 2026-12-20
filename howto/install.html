@@ -355,8 +355,10 @@ root with the module on the Lua search path.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">SEAMS_PRODUCT</span><span class="o">=</span>dot2<span class="w"> </span><span class="nv">SEAMS_SUM</span><span class="o">=</span>neumaier<span class="w"> </span>lua<span class="w"> </span>example_lua/library/determinism.lua
 </span></pre></div>
 </div>
-<p>The script checks every CHILL+ label and prints equal <code class="docutils literal notranslate"><span class="pre">nop</span></code> and <code class="docutils literal notranslate"><span class="pre">cubic</span></code>
-counts. Run it in a separate process with <code class="docutils literal notranslate"><span class="pre">SEAMS_PRODUCT=repro</span></code> and
+<p>The script checks all 4096 CHILL+ labels. Its output includes
+<code class="docutils literal notranslate"><span class="pre">nop=4096</span> <span class="pre">cubic=4096</span> <span class="pre">product=dot2</span> <span class="pre">sum=neumaier</span></code>. The last two fields
+echo the environment. Check the backend in the module’s Meson log.
+Run the script in a separate process with <code class="docutils literal notranslate"><span class="pre">SEAMS_PRODUCT=repro</span></code> and
 <code class="docutils literal notranslate"><span class="pre">SEAMS_SUM=repro</span></code> to select reproducible products and sums. The product
 requires rgsafemath 0.7.0 or newer.</p>
 </section>
