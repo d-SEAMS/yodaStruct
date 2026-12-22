@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="Frequently Asked Questions - dseams Lua API | Molecular Simulation Structure Analysis">
 <meta name="twitter:description" content="Frequently Asked Questions. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <meta name="twitter:image" content="https://dseams.info/images/og-card.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Frequently Asked Questions - dseams Lua API | Molecular Simulation Structure Analysis","description":"Frequently Asked Questions. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/howto/faq.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.19.0"},{"@type":"SoftwareSourceCode","name":"Frequently Asked Questions - dseams Lua API | Molecular Simulation Structure Analysis","description":"Frequently Asked Questions. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/howto/faq.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.19.0"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Frequently Asked Questions - dseams Lua API | Molecular Simulation Structure Analysis","description":"Frequently Asked Questions. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/howto/faq.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.20.0"},{"@type":"SoftwareSourceCode","name":"Frequently Asked Questions - dseams Lua API | Molecular Simulation Structure Analysis","description":"Frequently Asked Questions. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/howto/faq.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.20.0"}]}</script>
 <link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Troubleshooting" href="troubleshooting.html" /><link rel="prev" title="Embed in a Lua host" href="embed-lua.html" />
       <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
@@ -173,6 +173,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#is-require-yoda-going-away">Is require(&#8220;yoda&#8221;) going away?</a></li>
 <li><a class="reference internal" href="#where-is-the-python-api">Where is the Python API?</a></li>
 <li><a class="reference internal" href="#where-is-the-engine-cli">Where is the engine CLI?</a></li>
+<li><a class="reference internal" href="#where-are-the-config-yml-examples">Where are the config.yml examples?</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#see-also">See Also</a></li>
@@ -211,47 +212,48 @@ data-aria-dark="Switch to auto color mode">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
   <article class="yue dark-code" role="main">
           <section id="frequently-asked-questions">
-<h1><a class="toc-backref" href="#id4" role="doc-backlink">Frequently Asked Questions</a><a class="headerlink" href="#frequently-asked-questions" title="Link to this heading">#</a></h1>
+<h1><a class="toc-backref" href="#id5" role="doc-backlink">Frequently Asked Questions</a><a class="headerlink" href="#frequently-asked-questions" title="Link to this heading">#</a></h1>
 <nav class="contents" id="contents">
 <p class="topic-title">Contents</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#frequently-asked-questions" id="id4">Frequently Asked Questions</a></p>
+<li><p><a class="reference internal" href="#frequently-asked-questions" id="id5">Frequently Asked Questions</a></p>
 <ul>
-<li><p><a class="reference internal" href="#id1" id="id5">Frequently Asked Questions</a></p>
+<li><p><a class="reference internal" href="#id1" id="id6">Frequently Asked Questions</a></p>
 <ul>
-<li><p><a class="reference internal" href="#installation" id="id6">Installation</a></p>
+<li><p><a class="reference internal" href="#installation" id="id7">Installation</a></p>
 <ul>
-<li><p><a class="reference internal" href="#where-is-the-yodastruct-binary" id="id7">Where is the yodaStruct binary?</a></p></li>
-<li><p><a class="reference internal" href="#how-do-i-install-the-library" id="id8">How do I install the library?</a></p></li>
-<li><p><a class="reference internal" href="#i-get-module-dseams-not-found" id="id9">I get “module ‘dseams’ not found”</a></p></li>
-<li><p><a class="reference internal" href="#i-get-module-dseamscore-not-found" id="id10">I get “module ‘dseams<sub>core</sub>' not found”</a></p></li>
+<li><p><a class="reference internal" href="#where-is-the-yodastruct-binary" id="id8">Where is the yodaStruct binary?</a></p></li>
+<li><p><a class="reference internal" href="#how-do-i-install-the-library" id="id9">How do I install the library?</a></p></li>
+<li><p><a class="reference internal" href="#i-get-module-dseams-not-found" id="id10">I get “module ‘dseams’ not found”</a></p></li>
+<li><p><a class="reference internal" href="#i-get-module-dseamscore-not-found" id="id11">I get “module ‘dseams<sub>core</sub>' not found”</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#usage" id="id11">Usage</a></p>
+<li><p><a class="reference internal" href="#usage" id="id12">Usage</a></p>
 <ul>
-<li><p><a class="reference internal" href="#what-do-i-require" id="id12">What do I require?</a></p></li>
-<li><p><a class="reference internal" href="#what-is-dseams-core" id="id13">What is dseams.core?</a></p></li>
-<li><p><a class="reference internal" href="#how-do-i-read-a-lammps-dump" id="id14">How do I read a LAMMPS dump?</a></p></li>
-<li><p><a class="reference internal" href="#why-do-chillplusand-cages-disagree" id="id15">Why do chill<sub>plus</sub>and cages disagree?</a></p></li>
-<li><p><a class="reference internal" href="#does-chillpluswrite-a-file" id="id16">Does chill<sub>plus</sub>write a file?</a></p></li>
-<li><p><a class="reference internal" href="#which-lua-version" id="id17">Which Lua version?</a></p></li>
+<li><p><a class="reference internal" href="#what-do-i-require" id="id13">What do I require?</a></p></li>
+<li><p><a class="reference internal" href="#what-is-dseams-core" id="id14">What is dseams.core?</a></p></li>
+<li><p><a class="reference internal" href="#how-do-i-read-a-lammps-dump" id="id15">How do I read a LAMMPS dump?</a></p></li>
+<li><p><a class="reference internal" href="#why-do-chillplusand-cages-disagree" id="id16">Why do chill<sub>plus</sub>and cages disagree?</a></p></li>
+<li><p><a class="reference internal" href="#does-chillpluswrite-a-file" id="id17">Does chill<sub>plus</sub>write a file?</a></p></li>
+<li><p><a class="reference internal" href="#which-lua-version" id="id18">Which Lua version?</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#errors" id="id18">Errors</a></p>
+<li><p><a class="reference internal" href="#errors" id="id19">Errors</a></p>
 <ul>
-<li><p><a class="reference internal" href="#my-cloud-has-nop-0" id="id19">My cloud has nop=0</a></p></li>
-<li><p><a class="reference internal" href="#readcon-readchemfiles-is-not-in-this-build" id="id20">readCon / readChemfiles is not in this build</a></p></li>
-<li><p><a class="reference internal" href="#fennel-loads-dseams-fnl-as-itself" id="id21">Fennel loads dseams.fnl as itself</a></p></li>
+<li><p><a class="reference internal" href="#my-cloud-has-nop-0" id="id20">My cloud has nop=0</a></p></li>
+<li><p><a class="reference internal" href="#readcon-readchemfiles-is-not-in-this-build" id="id21">readCon / readChemfiles is not in this build</a></p></li>
+<li><p><a class="reference internal" href="#fennel-loads-dseams-fnl-as-itself" id="id22">Fennel loads dseams.fnl as itself</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#compatibility" id="id22">Compatibility</a></p>
+<li><p><a class="reference internal" href="#compatibility" id="id23">Compatibility</a></p>
 <ul>
-<li><p><a class="reference internal" href="#is-require-yoda-going-away" id="id23">Is require(“yoda”) going away?</a></p></li>
-<li><p><a class="reference internal" href="#where-is-the-python-api" id="id24">Where is the Python API?</a></p></li>
-<li><p><a class="reference internal" href="#where-is-the-engine-cli" id="id25">Where is the engine CLI?</a></p></li>
+<li><p><a class="reference internal" href="#is-require-yoda-going-away" id="id24">Is require(“yoda”) going away?</a></p></li>
+<li><p><a class="reference internal" href="#where-is-the-python-api" id="id25">Where is the Python API?</a></p></li>
+<li><p><a class="reference internal" href="#where-is-the-engine-cli" id="id26">Where is the engine CLI?</a></p></li>
+<li><p><a class="reference internal" href="#where-are-the-config-yml-examples" id="id27">Where are the config.yml examples?</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#see-also" id="id26">See Also</a></p></li>
+<li><p><a class="reference internal" href="#see-also" id="id28">See Also</a></p></li>
 </ul>
 </li>
 </ul>
@@ -259,21 +261,21 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </nav>
 <section id="id1">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Frequently Asked Questions</a><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Frequently Asked Questions</a><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <section id="installation">
-<h3><a class="toc-backref" href="#id6" role="doc-backlink">Installation</a><a class="headerlink" href="#installation" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">Installation</a><a class="headerlink" href="#installation" title="Link to this heading">#</a></h3>
 <section id="where-is-the-yodastruct-binary">
-<h4><a class="toc-backref" href="#id7" role="doc-backlink">Where is the yodaStruct binary?</a><a class="headerlink" href="#where-is-the-yodastruct-binary" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id8" role="doc-backlink">Where is the yodaStruct binary?</a><a class="headerlink" href="#where-is-the-yodastruct-binary" title="Link to this heading">#</a></h4>
 <p>This tree does not build one. Call <code class="docutils literal notranslate"><span class="pre">require(&quot;dseams&quot;)</span></code>. The
 engine CLI is <code class="docutils literal notranslate"><span class="pre">seams</span></code> in
 <a class="reference external" href="https://github.com/d-SEAMS/seams-core">seams-core</a>.</p>
 <p>See: <a class="reference external" href="../explanation/library-not-cli.html">The library, not a second CLI</a></p>
 </section>
 <section id="how-do-i-install-the-library">
-<h4><a class="toc-backref" href="#id8" role="doc-backlink">How do I install the library?</a><a class="headerlink" href="#how-do-i-install-the-library" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id9" role="doc-backlink">How do I install the library?</a><a class="headerlink" href="#how-do-i-install-the-library" title="Link to this heading">#</a></h4>
 <p>Build <code class="docutils literal notranslate"><span class="pre">dseams_core.so</span></code> with meson, then set <code class="docutils literal notranslate"><span class="pre">LUA_PATH</span></code> and
 <code class="docutils literal notranslate"><span class="pre">LUA_CPATH</span></code>. Nix: <code class="docutils literal notranslate"><span class="pre">nix</span> <span class="pre">develop</span></code>.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--wrap-mode<span class="o">=</span>nofallback
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>bbdir
 </span><span data-line="2">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>bbdir
 </span><span data-line="3"><span class="nb">export</span><span class="w"> </span><span class="nv">LUA_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/lua/?.lua;;"</span>
 </span><span data-line="4"><span class="nb">export</span><span class="w"> </span><span class="nv">LUA_CPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/bbdir/?.so;;"</span>
@@ -282,7 +284,7 @@ engine CLI is <code class="docutils literal notranslate"><span class="pre">seams
 <p>See: <a class="reference external" href="install.html">Install the library</a></p>
 </section>
 <section id="i-get-module-dseams-not-found">
-<h4><a class="toc-backref" href="#id9" role="doc-backlink">I get “module ‘dseams’ not found”</a><a class="headerlink" href="#i-get-module-dseams-not-found" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id10" role="doc-backlink">I get “module ‘dseams’ not found”</a><a class="headerlink" href="#i-get-module-dseams-not-found" title="Link to this heading">#</a></h4>
 <p><code class="docutils literal notranslate"><span class="pre">LUA_PATH</span></code> does not include the directory that holds
 <code class="docutils literal notranslate"><span class="pre">dseams.lua</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">LUA_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/lua/?.lua;;"</span>
@@ -290,7 +292,7 @@ engine CLI is <code class="docutils literal notranslate"><span class="pre">seams
 </div>
 </section>
 <section id="i-get-module-dseamscore-not-found">
-<h4><a class="toc-backref" href="#id10" role="doc-backlink">I get “module ‘dseams<sub>core</sub>' not found”</a><a class="headerlink" href="#i-get-module-dseamscore-not-found" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id11" role="doc-backlink">I get “module ‘dseams<sub>core</sub>' not found”</a><a class="headerlink" href="#i-get-module-dseamscore-not-found" title="Link to this heading">#</a></h4>
 <p><code class="docutils literal notranslate"><span class="pre">LUA_CPATH</span></code> does not include the directory that holds
 <code class="docutils literal notranslate"><span class="pre">dseams_core.so</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">LUA_CPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/bbdir/?.so;;"</span>
@@ -299,22 +301,22 @@ engine CLI is <code class="docutils literal notranslate"><span class="pre">seams
 </section>
 </section>
 <section id="usage">
-<h3><a class="toc-backref" href="#id11" role="doc-backlink">Usage</a><a class="headerlink" href="#usage" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">Usage</a><a class="headerlink" href="#usage" title="Link to this heading">#</a></h3>
 <section id="what-do-i-require">
-<h4><a class="toc-backref" href="#id12" role="doc-backlink">What do I require?</a><a class="headerlink" href="#what-do-i-require" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id13" role="doc-backlink">What do I require?</a><a class="headerlink" href="#what-do-i-require" title="Link to this heading">#</a></h4>
 <div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kd">local</span><span class="w"> </span><span class="nv">dseams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s2">"dseams"</span><span class="p">)</span>
 </span></pre></div>
 </div>
 <p>Fennel: <code class="docutils literal notranslate"><span class="pre">(require</span> <span class="pre">:dseams)</span></code>. <code class="docutils literal notranslate"><span class="pre">require(&quot;yoda&quot;)</span></code> is the same table.</p>
 </section>
 <section id="what-is-dseams-core">
-<h4><a class="toc-backref" href="#id13" role="doc-backlink">What is dseams.core?</a><a class="headerlink" href="#what-is-dseams-core" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id14" role="doc-backlink">What is dseams.core?</a><a class="headerlink" href="#what-is-dseams-core" title="Link to this heading">#</a></h4>
 <p>The compiled registrations from <code class="docutils literal notranslate"><span class="pre">dseams_core.so</span></code>
 (<code class="docutils literal notranslate"><span class="pre">luaApi::registerAll</span></code>). Helpers (<code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">chill_plus</span></code>, <code class="docutils literal notranslate"><span class="pre">cages</span></code>)
 stay in <code class="docutils literal notranslate"><span class="pre">lua/dseams.lua</span></code> and call names on <code class="docutils literal notranslate"><span class="pre">dseams.core</span></code>.</p>
 </section>
 <section id="how-do-i-read-a-lammps-dump">
-<h4><a class="toc-backref" href="#id14" role="doc-backlink">How do I read a LAMMPS dump?</a><a class="headerlink" href="#how-do-i-read-a-lammps-dump" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id15" role="doc-backlink">How do I read a LAMMPS dump?</a><a class="headerlink" href="#how-do-i-read-a-lammps-dump" title="Link to this heading">#</a></h4>
 <div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kd">local</span><span class="w"> </span><span class="nv">dseams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s2">"dseams"</span><span class="p">)</span>
 </span><span data-line="2"><span class="kd">local</span><span class="w"> </span><span class="nv">cloud</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">dseams</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="s2">"input/traj/exampleTraj.lammpstrj"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="nb">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">})</span>
 </span></pre></div>
@@ -323,68 +325,77 @@ stay in <code class="docutils literal notranslate"><span class="pre">lua/dseams.
 <p>See: <a class="reference external" href="../tutorials/read-and-classify.html">Read a dump and classify</a></p>
 </section>
 <section id="why-do-chillplusand-cages-disagree">
-<h4><a class="toc-backref" href="#id15" role="doc-backlink">Why do chill<sub>plus</sub>and cages disagree?</a><a class="headerlink" href="#why-do-chillplusand-cages-disagree" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id16" role="doc-backlink">Why do chill<sub>plus</sub>and cages disagree?</a><a class="headerlink" href="#why-do-chillplusand-cages-disagree" title="Link to this heading">#</a></h4>
 <p>They answer different questions. <code class="docutils literal notranslate"><span class="pre">chill_plus</span></code> is a four-neighbour
 bond-order label. <code class="docutils literal notranslate"><span class="pre">cages</span></code> is six-ring HC / DDC membership. A
 cubic oxygen need not sit in a DDC.</p>
 </section>
 <section id="does-chillpluswrite-a-file">
-<h4><a class="toc-backref" href="#id16" role="doc-backlink">Does chill<sub>plus</sub>write a file?</a><a class="headerlink" href="#does-chillpluswrite-a-file" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id17" role="doc-backlink">Does chill<sub>plus</sub>write a file?</a><a class="headerlink" href="#does-chillpluswrite-a-file" title="Link to this heading">#</a></h4>
 <p>No. The helper calls <code class="docutils literal notranslate"><span class="pre">getIceTypePlusNoPrint</span></code>. The cloud is
 mutated. The return value is an array of state names.</p>
 </section>
 <section id="which-lua-version">
-<h4><a class="toc-backref" href="#id17" role="doc-backlink">Which Lua version?</a><a class="headerlink" href="#which-lua-version" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id18" role="doc-backlink">Which Lua version?</a><a class="headerlink" href="#which-lua-version" title="Link to this heading">#</a></h4>
 <p>The Nix package and the meson Lua probe target Lua 5.4. The
 meson wrap fallback is <code class="docutils literal notranslate"><span class="pre">lua-5.4</span></code>.</p>
 </section>
 </section>
 <section id="errors">
-<h3><a class="toc-backref" href="#id18" role="doc-backlink">Errors</a><a class="headerlink" href="#errors" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id19" role="doc-backlink">Errors</a><a class="headerlink" href="#errors" title="Link to this heading">#</a></h3>
 <section id="my-cloud-has-nop-0">
-<h4><a class="toc-backref" href="#id19" role="doc-backlink">My cloud has nop=0</a><a class="headerlink" href="#my-cloud-has-nop-0" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id20" role="doc-backlink">My cloud has nop=0</a><a class="headerlink" href="#my-cloud-has-nop-0" title="Link to this heading">#</a></h4>
 <p>The type filter does not match the dump, or the path does not
 resolve. Work from the repository root. Pass <code class="docutils literal notranslate"><span class="pre">{type</span> <span class="pre">=</span> <span class="pre">2}</span></code> on the
 shipped example.</p>
 </section>
 <section id="readcon-readchemfiles-is-not-in-this-build">
-<h4><a class="toc-backref" href="#id20" role="doc-backlink">readCon / readChemfiles is not in this build</a><a class="headerlink" href="#readcon-readchemfiles-is-not-in-this-build" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id21" role="doc-backlink">readCon / readChemfiles is not in this build</a><a class="headerlink" href="#readcon-readchemfiles-is-not-in-this-build" title="Link to this heading">#</a></h4>
 <p><code class="docutils literal notranslate"><span class="pre">dseams.has_readcon()</span></code> and <code class="docutils literal notranslate"><span class="pre">dseams.has_chemfiles()</span></code> are false
 unless this build found readcon-core or chemfiles. LAMMPS dumps
 and <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> do not need them.</p>
 </section>
 <section id="fennel-loads-dseams-fnl-as-itself">
-<h4><a class="toc-backref" href="#id21" role="doc-backlink">Fennel loads dseams.fnl as itself</a><a class="headerlink" href="#fennel-loads-dseams-fnl-as-itself" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id22" role="doc-backlink">Fennel loads dseams.fnl as itself</a><a class="headerlink" href="#fennel-loads-dseams-fnl-as-itself" title="Link to this heading">#</a></h4>
 <p>Do not put <code class="docutils literal notranslate"><span class="pre">lua/?.fnl</span></code> on <code class="docutils literal notranslate"><span class="pre">fennel.path</span></code> and then
 <code class="docutils literal notranslate"><span class="pre">(require</span> <span class="pre">:dseams)</span></code>. Load kebab-case wrappers with
 <code class="docutils literal notranslate"><span class="pre">fennel.dofile</span></code> under another name. See <a class="reference external" href="fennel.html">Fennel</a>.</p>
 </section>
 </section>
 <section id="compatibility">
-<h3><a class="toc-backref" href="#id22" role="doc-backlink">Compatibility</a><a class="headerlink" href="#compatibility" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id23" role="doc-backlink">Compatibility</a><a class="headerlink" href="#compatibility" title="Link to this heading">#</a></h3>
 <section id="is-require-yoda-going-away">
-<h4><a class="toc-backref" href="#id23" role="doc-backlink">Is require(“yoda”) going away?</a><a class="headerlink" href="#is-require-yoda-going-away" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id24" role="doc-backlink">Is require(“yoda”) going away?</a><a class="headerlink" href="#is-require-yoda-going-away" title="Link to this heading">#</a></h4>
 <p><code class="docutils literal notranslate"><span class="pre">lua/yoda.lua</span></code> returns <code class="docutils literal notranslate"><span class="pre">require(&quot;dseams&quot;)</span></code>. Prefer
 <code class="docutils literal notranslate"><span class="pre">require(&quot;dseams&quot;)</span></code>.</p>
 </section>
 <section id="where-is-the-python-api">
-<h4><a class="toc-backref" href="#id24" role="doc-backlink">Where is the Python API?</a><a class="headerlink" href="#where-is-the-python-api" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id25" role="doc-backlink">Where is the Python API?</a><a class="headerlink" href="#where-is-the-python-api" title="Link to this heading">#</a></h4>
 <p><a class="reference external" href="https://github.com/d-SEAMS/PydSEAMSlib">pydseams</a>. Helpers stay
 in Python. The compiled surface is <code class="docutils literal notranslate"><span class="pre">pydseams.yoda</span></code> (<code class="docutils literal notranslate"><span class="pre">_core</span></code> is an
 alias).</p>
 </section>
 <section id="where-is-the-engine-cli">
-<h4><a class="toc-backref" href="#id25" role="doc-backlink">Where is the engine CLI?</a><a class="headerlink" href="#where-is-the-engine-cli" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id26" role="doc-backlink">Where is the engine CLI?</a><a class="headerlink" href="#where-is-the-engine-cli" title="Link to this heading">#</a></h4>
 <p><code class="docutils literal notranslate"><span class="pre">seams</span></code> in <a class="reference external" href="https://github.com/d-SEAMS/seams-core">seams-core</a>.
 The engine CLI has <code class="docutils literal notranslate"><span class="pre">seams</span> <span class="pre">cn</span></code> and <code class="docutils literal notranslate"><span class="pre">seams</span> <span class="pre">hbonds</span> <span class="pre">--donors</span></code>.
 Those commands are not this binary.
-The 2020 YAML workflow (config plus globals) is gone. Runtime knobs
-are twelve-factor (<code class="docutils literal notranslate"><span class="pre">SEAMS_CONFIG</span></code> / <code class="docutils literal notranslate"><span class="pre">./seams.env</span></code>, then the
-environment, then CLI flags).</p>
+Runtime knobs are twelve-factor (<code class="docutils literal notranslate"><span class="pre">SEAMS_CONFIG</span></code> / <code class="docutils literal notranslate"><span class="pre">./seams.env</span></code>, then
+the environment, then CLI flags).</p>
+</section>
+<section id="where-are-the-config-yml-examples">
+<h4><a class="toc-backref" href="#id27" role="doc-backlink">Where are the config.yml examples?</a><a class="headerlink" href="#where-are-the-config-yml-examples" title="Link to this heading">#</a></h4>
+<p>The 2020 executable and its YAML configurations are gone. Each directory
+under <code class="docutils literal notranslate"><span class="pre">example_lua/</span></code> has a script for the same workflow. Run it with
+<code class="docutils literal notranslate"><span class="pre">lua</span></code> from the repository root:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">lua<span class="w"> </span>example_lua/chillPlus/script.lua<span class="w"> </span>runOne/
+</span></pre></div>
+</div>
+<p><a class="reference external" href="../reference/lua.html">Lua surface</a> lists the scripts.</p>
 </section>
 </section>
 <section id="see-also">
-<h3><a class="toc-backref" href="#id26" role="doc-backlink">See Also</a><a class="headerlink" href="#see-also" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id28" role="doc-backlink">See Also</a><a class="headerlink" href="#see-also" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><a class="reference external" href="install.html">Install the library</a></p></li>
 <li><p><a class="reference external" href="troubleshooting.html">Troubleshooting</a></p></li>
@@ -575,7 +586,7 @@ environment, then CLI flags).</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=2e0f1e25"></script>
+      <script src="../_static/documentation_options.js?v=50d84e18"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>

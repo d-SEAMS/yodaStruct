@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="Install the library - dseams Lua API | Molecular Simulation Structure Analysis">
 <meta name="twitter:description" content="Install the library. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <meta name="twitter:image" content="https://dseams.info/images/og-card.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Install the library - dseams Lua API | Molecular Simulation Structure Analysis","description":"Install the library. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/howto/install.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.19.0"},{"@type":"SoftwareSourceCode","name":"Install the library - dseams Lua API | Molecular Simulation Structure Analysis","description":"Install the library. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/howto/install.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.19.0"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Install the library - dseams Lua API | Molecular Simulation Structure Analysis","description":"Install the library. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/howto/install.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.20.0"},{"@type":"SoftwareSourceCode","name":"Install the library - dseams Lua API | Molecular Simulation Structure Analysis","description":"Install the library. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/howto/install.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.20.0"}]}</script>
 <link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Call dseams from Fennel" href="fennel.html" /><link rel="prev" title="How-to Guides" href="index.html" />
       <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
@@ -223,12 +223,12 @@ the shared module <code class="docutils literal notranslate"><span class="pre">d
 <code class="docutils literal notranslate"><span class="pre">src/luaopen.cpp</span></code>), with <code class="docutils literal notranslate"><span class="pre">name_prefix</span></code> empty, so the file on disk
 is <code class="docutils literal notranslate"><span class="pre">dseams_core.so</span></code>. The C entry is <code class="docutils literal notranslate"><span class="pre">luaopen_dseams_core</span></code>.</p>
 <p>Meson links the seams-core subproject statically with <code class="docutils literal notranslate"><span class="pre">with_tests=false</span></code>
-and <code class="docutils literal notranslate"><span class="pre">with_cli=false</span></code>. It requires rgsafemath by default and reports
-<code class="docutils literal notranslate"><span class="pre">rgsafemath</span> <span class="pre">in</span> <span class="pre">seams-core:</span> <span class="pre">YES</span></code> for a build with that backend. Building
-the bundled rgsafemath 0.9.0 requires Cargo and Rust 1.89 or newer.</p>
+and <code class="docutils literal notranslate"><span class="pre">with_cli=false</span></code>. The engine always uses rgsafemath. Building the
+bundled rgsafemath 0.9.0 requires Cargo and Rust 1.89 or newer.</p>
 <p>Lua is probed as <code class="docutils literal notranslate"><span class="pre">lua-5.4</span></code>, <code class="docutils literal notranslate"><span class="pre">lua5.4</span></code>, <code class="docutils literal notranslate"><span class="pre">lua-5.3</span></code>, <code class="docutils literal notranslate"><span class="pre">lua5.3</span></code>, then
 <code class="docutils literal notranslate"><span class="pre">lua</span></code>, each <code class="docutils literal notranslate"><span class="pre">&gt;=5.3,&lt;5.5</span></code> and with a visible <code class="docutils literal notranslate"><span class="pre">lua.h</span></code>. The wrap
-(<code class="docutils literal notranslate"><span class="pre">lua-5.4</span></code>) is last. <code class="docutils literal notranslate"><span class="pre">--wrap-mode=nofallback</span></code> disables that wrap.
+(<code class="docutils literal notranslate"><span class="pre">lua-5.4</span></code>) is last. <code class="docutils literal notranslate"><span class="pre">--wrap-mode=nofallback</span></code> disables that wrap and the
+one of rgsafemath, which must then be installed.
 The build writes a <code class="docutils literal notranslate"><span class="pre">lua.hpp</span></code> that includes those headers by
 absolute path so sol does not pick a distro 5.5 <code class="docutils literal notranslate"><span class="pre">lua.hpp</span></code>.</p>
 <p>Installed data (meson <code class="docutils literal notranslate"><span class="pre">install:</span> <span class="pre">true</span></code> on the module, plus
@@ -260,7 +260,7 @@ tree.</p>
 <section id="in-tree-build">
 <h2><a class="toc-backref" href="#id4" role="doc-backlink">In-tree build</a><a class="headerlink" href="#in-tree-build" title="Link to this heading">#</a></h2>
 <p>From the repository root:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--wrap-mode<span class="o">=</span>nofallback
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>bbdir
 </span><span data-line="2">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>bbdir
 </span><span data-line="3"><span class="nb">export</span><span class="w"> </span><span class="nv">LUA_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/lua/?.lua;;"</span>
 </span><span data-line="4"><span class="nb">export</span><span class="w"> </span><span class="nv">LUA_CPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/bbdir/?.so;;"</span>
@@ -273,7 +273,7 @@ same way and runs <code class="docutils literal notranslate"><span class="pre">e
 </section>
 <section id="meson-install">
 <h2><a class="toc-backref" href="#id5" role="doc-backlink">meson install</a><a class="headerlink" href="#meson-install" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--wrap-mode<span class="o">=</span>nofallback<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/prefix"</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/prefix"</span>
 </span><span data-line="2">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>bbdir
 </span><span data-line="3">meson<span class="w"> </span>install<span class="w"> </span>-C<span class="w"> </span>bbdir
 </span><span data-line="4"><span class="nb">export</span><span class="w"> </span><span class="nv">LUA_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/prefix/share/luadseams/lua/?.lua;;"</span>
@@ -357,10 +357,9 @@ root with the module on the Lua search path.</p>
 </div>
 <p>The script checks all 4096 CHILL+ labels. Its output includes
 <code class="docutils literal notranslate"><span class="pre">nop=4096</span> <span class="pre">cubic=4096</span> <span class="pre">product=dot2</span> <span class="pre">sum=neumaier</span></code>. The last two fields
-echo the environment. Check the backend in the module’s Meson log.
-Run the script in a separate process with <code class="docutils literal notranslate"><span class="pre">SEAMS_PRODUCT=repro</span></code> and
-<code class="docutils literal notranslate"><span class="pre">SEAMS_SUM=repro</span></code> to select reproducible products and sums. The product
-requires rgsafemath 0.7.0 or newer.</p>
+echo the environment. Run the script in a separate process with
+<code class="docutils literal notranslate"><span class="pre">SEAMS_PRODUCT=repro</span></code> and <code class="docutils literal notranslate"><span class="pre">SEAMS_SUM=repro</span></code> to select reproducible
+products and sums.</p>
 </section>
 <section id="next-steps">
 <h2><a class="toc-backref" href="#id10" role="doc-backlink">Next steps</a><a class="headerlink" href="#next-steps" title="Link to this heading">#</a></h2>
@@ -553,7 +552,7 @@ requires rgsafemath 0.7.0 or newer.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=2e0f1e25"></script>
+      <script src="../_static/documentation_options.js?v=50d84e18"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>

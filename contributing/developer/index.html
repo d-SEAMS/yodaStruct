@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="Developer Guide - dseams Lua API | Molecular Simulation Structure Analysis">
 <meta name="twitter:description" content="Developer Guide. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <meta name="twitter:image" content="https://dseams.info/images/og-card.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Developer Guide - dseams Lua API | Molecular Simulation Structure Analysis","description":"Developer Guide. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/contributing/developer/","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.19.0"},{"@type":"SoftwareSourceCode","name":"Developer Guide - dseams Lua API | Molecular Simulation Structure Analysis","description":"Developer Guide. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/contributing/developer/","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.19.0"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Developer Guide - dseams Lua API | Molecular Simulation Structure Analysis","description":"Developer Guide. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/contributing/developer/","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.20.0"},{"@type":"SoftwareSourceCode","name":"Developer Guide - dseams Lua API | Molecular Simulation Structure Analysis","description":"Developer Guide. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/contributing/developer/","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.20.0"}]}</script>
 <link rel="shortcut icon" href="../../_static/favicon.ico"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="Testing" href="testing.html" /><link rel="prev" title="Compiled registrations" href="../../reference/lua-functions.html" />
       <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
@@ -194,7 +194,7 @@ data-aria-dark="Switch to auto color mode">
 5.4 (not 5.5), Eigen 3.4, and BLAS/LAPACK. Optional readers are
 <code class="docutils literal notranslate"><span class="pre">chemfiles</span></code> (PDB, GRO, DCD) and <code class="docutils literal notranslate"><span class="pre">readcon-core</span></code> (<code class="docutils literal notranslate"><span class="pre">.con</span></code>), found by
 pkg-config. The Nix development shell is <code class="docutils literal notranslate"><span class="pre">nix</span> <span class="pre">develop</span></code>.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--wrap-mode<span class="o">=</span>nofallback
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>bbdir
 </span><span data-line="2">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>bbdir
 </span></pre></div>
 </div>
@@ -210,33 +210,36 @@ pkg-config. The Nix development shell is <code class="docutils literal notransla
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Configure and build</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span> <span class="pre">bbdir</span> <span class="pre">--wrap-mode=nofallback</span> <span class="pre">&amp;&amp;</span> <span class="pre">meson</span> <span class="pre">compile</span> <span class="pre">-C</span> <span class="pre">bbdir</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span> <span class="pre">bbdir</span> <span class="pre">&amp;&amp;</span> <span class="pre">meson</span> <span class="pre">compile</span> <span class="pre">-C</span> <span class="pre">bbdir</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Full test suite</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">bbdir</span> <span class="pre">-v</span> <span class="pre">--print-errorlogs</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Reader tests</p></td>
+<tr class="row-even"><td><p>Example tests</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">bbdir</span> <span class="pre">-v</span> <span class="pre">--suite</span> <span class="pre">examples</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Reader tests</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">bbdir</span> <span class="pre">-v</span> <span class="pre">--suite</span> <span class="pre">readers</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Readers required</p></td>
+<tr class="row-even"><td><p>Readers required</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span> <span class="pre">bbdir</span> <span class="pre">-Dwith_chemfiles=enabled</span> <span class="pre">-Dwith_readcon=enabled</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Changelog preview</p></td>
+<tr class="row-odd"><td><p>Changelog preview</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">towncrier</span> <span class="pre">build</span> <span class="pre">--draft</span> <span class="pre">--version</span> <span class="pre">unreleased</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Version copies</p></td>
+<tr class="row-even"><td><p>Version copies</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">cogapp</span> <span class="pre">-I</span> <span class="pre">ci/version</span> <span class="pre">-r</span> <span class="pre">&#64;ci/version/files.txt</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Commit check</p></td>
+<tr class="row-odd"><td><p>Commit check</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cog</span> <span class="pre">check</span> <span class="pre">v2.10.0..HEAD</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Org to RST</p></td>
+<tr class="row-even"><td><p>Org to RST</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">emacs</span> <span class="pre">--batch</span> <span class="pre">--load</span> <span class="pre">export.el</span></code> from <code class="docutils literal notranslate"><span class="pre">docs/</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>HTML docs</p></td>
+<tr class="row-odd"><td><p>HTML docs</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sphinx-build</span> <span class="pre">-b</span> <span class="pre">html</span> <span class="pre">docs/source</span> <span class="pre">docs/build</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Upload rockspec</p></td>
+<tr class="row-even"><td><p>Upload rockspec</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">luarocks</span> <span class="pre">new_version</span> <span class="pre">rockspec</span> <span class="pre">X.Y.Z</span> <span class="pre">--tag</span> <span class="pre">vX.Y.Z</span></code></p></td>
 </tr>
 </tbody>
@@ -444,7 +447,7 @@ Sphinx builds HTML from that RST and from Doxygen XML of
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=2e0f1e25"></script>
+      <script src="../../_static/documentation_options.js?v=50d84e18"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>

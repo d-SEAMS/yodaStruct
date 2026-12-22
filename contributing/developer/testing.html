@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="Testing - dseams Lua API | Molecular Simulation Structure Analysis">
 <meta name="twitter:description" content="Testing. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <meta name="twitter:image" content="https://dseams.info/images/og-card.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Testing - dseams Lua API | Molecular Simulation Structure Analysis","description":"Testing. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/contributing/developer/testing.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.19.0"},{"@type":"SoftwareSourceCode","name":"Testing - dseams Lua API | Molecular Simulation Structure Analysis","description":"Testing. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/contributing/developer/testing.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.19.0"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Testing - dseams Lua API | Molecular Simulation Structure Analysis","description":"Testing. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/contributing/developer/testing.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.20.0"},{"@type":"SoftwareSourceCode","name":"Testing - dseams Lua API | Molecular Simulation Structure Analysis","description":"Testing. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/contributing/developer/testing.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.20.0"}]}</script>
 <link rel="shortcut icon" href="../../_static/favicon.ico"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="Developer FAQ" href="faq.html" /><link rel="prev" title="Developer Guide" href="index.html" />
       <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
@@ -151,6 +151,7 @@ data-aria-dark="Switch to auto color mode">
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#library-tests">Library tests</a></li>
+<li><a class="reference internal" href="#example-tests">Example tests</a></li>
 <li><a class="reference internal" href="#reader-tests">Reader tests</a></li>
 <li><a class="reference internal" href="#documentation-build">Documentation build</a></li>
 </ul>
@@ -204,11 +205,24 @@ rgsafemath requires Cargo and Rust 1.89 or newer.</p>
 the scripts under <code class="docutils literal notranslate"><span class="pre">example_lua/library/</span></code>. That covers a LAMMPS read,
 RDF, running coordination number, coordination number, the workflow
 helpers, the legacy chain, topology, and the Fennel wrappers.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dseams_workflow_containers</span></code> passes every list argument once as a Lua
+table and once as container userdata, and requires one answer.</p>
 <p><code class="docutils literal notranslate"><span class="pre">dseams_dot2_neumaier</span></code>, <code class="docutils literal notranslate"><span class="pre">dseams_ozaki_repro</span></code> and <code class="docutils literal notranslate"><span class="pre">dseams_repro_repro</span></code>
 each launch Lua with a distinct product and sum pair. They check every
 atom of the cubic ice fixture against the expected CHILL+ label.
 For a build that supplies dependencies through pkg-config, check the
 rgsafemath version in the Meson configure log.</p>
+</section>
+<section id="example-tests">
+<h2>Example tests<a class="headerlink" href="#example-tests" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">example_lua/library/examples.lua</span></code> runs one script of <code class="docutils literal notranslate"><span class="pre">example_lua/</span></code> and
+checks what it prints and writes. The answers come from the crystal
+(rings and cages in a unit cell, one cluster with every molecule) or from
+a count that does not call the same function.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-C<span class="w"> </span>bbdir<span class="w"> </span>-v<span class="w"> </span>--suite<span class="w"> </span>examples<span class="w"> </span>--print-errorlogs
+</span></pre></div>
+</div>
+<p>The output of each script is in <code class="docutils literal notranslate"><span class="pre">bbdir/runOne/</span></code>.</p>
 </section>
 <section id="reader-tests">
 <h2>Reader tests<a class="headerlink" href="#reader-tests" title="Link to this heading">#</a></h2>
@@ -465,7 +479,7 @@ all four formats unavailable.</p>
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=2e0f1e25"></script>
+      <script src="../../_static/documentation_options.js?v=50d84e18"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>

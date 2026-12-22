@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="The library, not a second CLI - dseams Lua API | Molecular Simulation Structure Analysis">
 <meta name="twitter:description" content="The library, not a second CLI. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.">
 <meta name="twitter:image" content="https://dseams.info/images/og-card.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"The library, not a second CLI - dseams Lua API | Molecular Simulation Structure Analysis","description":"The library, not a second CLI. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/explanation/library-not-cli.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.19.0"},{"@type":"SoftwareSourceCode","name":"The library, not a second CLI - dseams Lua API | Molecular Simulation Structure Analysis","description":"The library, not a second CLI. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/explanation/library-not-cli.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.19.0"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"The library, not a second CLI - dseams Lua API | Molecular Simulation Structure Analysis","description":"The library, not a second CLI. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/explanation/library-not-cli.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"applicationCategory":"ScientificApplication","operatingSystem":"Linux, macOS","softwareVersion":"2.20.0"},{"@type":"SoftwareSourceCode","name":"The library, not a second CLI - dseams Lua API | Molecular Simulation Structure Analysis","description":"The library, not a second CLI. Lua and Fennel library for water, ice, cage, ring, and bond-order analysis with the d-SEAMS molecular simulation engine.","url":"https://lua.dseams.info/explanation/library-not-cli.html","codeRepository":"https://github.com/d-SEAMS/yodaStruct","license":"https://spdx.org/licenses/MIT.html","citation":{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1021/acs.jcim.0c00031"},"programmingLanguage":["Lua","Fennel","C++"],"runtimePlatform":"Lua","version":"2.20.0"}]}</script>
 <link rel="shortcut icon" href="../_static/favicon.ico"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Three products" href="frontends.html" /><link rel="prev" title="Explanation" href="index.html" />
       <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
@@ -232,9 +232,12 @@ functions as globals (<code class="docutils literal notranslate"><span class="pr
 others), and evaluated <code class="docutils literal notranslate"><span class="pre">vars.lua</span></code> plus <code class="docutils literal notranslate"><span class="pre">functions.lua</span></code>. The
 script never called <code class="docutils literal notranslate"><span class="pre">require</span></code>. It lived inside the driver. The
 process owned the program.</p>
-<p>A later rebuild of that driver in this tree kept the same YAML
-schema and the same globals, plus vendored Fennel for <code class="docutils literal notranslate"><span class="pre">.fnl</span></code>
-scripts. seams-core already owns the engine CLI (<code class="docutils literal notranslate"><span class="pre">seams</span></code>).</p>
+<p>The driver gave a script three things: the trajectory path from the
+YAML file, the C++ functions as globals, and the empty containers that
+some functions fill. A script now names its own trajectory, calls
+<code class="docutils literal notranslate"><span class="pre">dseams.core</span></code>, and passes a table or <code class="docutils literal notranslate"><span class="pre">dseams.core.PointCloud.new()</span></code>. The
+scripts under <code class="docutils literal notranslate"><span class="pre">example_lua/</span></code> replace the YAML configurations that were
+there.</p>
 </section>
 <section id="the-library">
 <h2>The library<a class="headerlink" href="#the-library" title="Link to this heading">#</a></h2>
@@ -258,8 +261,7 @@ compiled module exports the registration surface (<code class="docutils literal 
 The engine CLI has <code class="docutils literal notranslate"><span class="pre">seams</span> <span class="pre">cn</span></code> and <code class="docutils literal notranslate"><span class="pre">seams</span> <span class="pre">hbonds</span> <span class="pre">--donors</span></code>.
 Those commands are not this binary. This repository does not
 grow a second one.</p>
-<p>The 2020 YAML workflow (config plus globals) belongs to <code class="docutils literal notranslate"><span class="pre">seams</span></code>.
-Run an ordinary file with <code class="docutils literal notranslate"><span class="pre">lua</span></code> after setting <code class="docutils literal notranslate"><span class="pre">LUA_PATH</span></code> and
+<p>Run an ordinary file with <code class="docutils literal notranslate"><span class="pre">lua</span></code> after setting <code class="docutils literal notranslate"><span class="pre">LUA_PATH</span></code> and
 <code class="docutils literal notranslate"><span class="pre">LUA_CPATH</span></code>, or after <code class="docutils literal notranslate"><span class="pre">nix</span> <span class="pre">develop</span></code>. Hosts that already own
 <code class="docutils literal notranslate"><span class="pre">main</span></code> load <code class="docutils literal notranslate"><span class="pre">luaopen_dseams_core</span></code>; see
 <a class="reference external" href="../howto/embed-lua.html">Embed in a Lua host</a>.</p>
@@ -483,7 +485,7 @@ seams-core build flags. The helper surface stays the same.</p></li>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=2e0f1e25"></script>
+      <script src="../_static/documentation_options.js?v=50d84e18"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>

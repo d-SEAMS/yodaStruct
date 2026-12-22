@@ -33,9 +33,9 @@ Problem: module 'dseams' not found
     nix develop
 
 ``require("dseams")`` also applies the engine twelve-factor table
-(``SEAMS_CONFIG`` or ``./seams.env``, then the environment). Installed
-Lua/Fennel roots are ``YODA_LUA_PATH`` / ``YODA_FENNEL_PATH``. Those
-keys do not replace ``LUA_PATH`` / ``LUA_CPATH`` for ``require``.
+(``SEAMS_CONFIG`` or ``./seams.env``, then the environment). That table
+has ``YODA_LUA_PATH`` and ``YODA_FENNEL_PATH`` keys, which this library does
+not read. Only ``LUA_PATH`` and ``LUA_CPATH`` tell ``require`` where to look.
 
 Confirm the file exists at that path, then:
 
@@ -175,8 +175,9 @@ Problem: readFrameOnlyOne is nil
 
 ****Cause:**** The script expects the 2020 driver globals.
 
-****Solution:**** Rewrite to ``(require :dseams)`` and call
-``dseams.read`` / ``dseams.core.``...
+****Solution:**** Rewrite to ``require("dseams")`` and call ``dseams.read``, or
+``dseams.core.readFrameOnlyOne``. The scripts under ``example_lua/`` are
+the old examples after that rewrite.
 
 Common Error Messages
 ~~~~~~~~~~~~~~~~~~~~~
@@ -218,7 +219,7 @@ Include:
 
 - The exact ``LUA_PATH`` and ``LUA_CPATH``
 
-- ``YODA_LUA_PATH`` / ``YODA_FENNEL_PATH`` / ``SEAMS_CONFIG`` if set
+- ``SEAMS_CONFIG`` if set
 
 - The script and the full error
 

@@ -85,10 +85,19 @@ with kebab-case names.
 Build:
 
 ```bash
-meson setup bbdir --wrap-mode=nofallback
+meson setup bbdir
 meson compile -C bbdir
 LUA_PATH="$PWD/lua/?.lua;;" LUA_CPATH="$PWD/bbdir/?.so;;" \
   lua example_lua/library/read.lua
+```
+
+`example_lua/` has a script for each workflow: ice nanotubes, primitive
+rings, cage criteria, CHILL+, monolayers and slice selection. A script takes
+the directory for its output files:
+
+```bash
+LUA_PATH="$PWD/lua/?.lua;;" LUA_CPATH="$PWD/bbdir/?.so;;" \
+  lua example_lua/chillPlus/script.lua runOne/
 ```
 
 Nix flake (meson, `require("dseams")`):
@@ -104,8 +113,7 @@ lua example_lua/library/read.lua
 `require("dseams")` applies the engine twelve-factor table
 (`SEAMS_CONFIG` or `./seams.env`, then the environment). Occupancy
 knobs (`LINKCELL_TPP`, `LINKCELL_BLOCK`, `SEAMS_RESIDENT`,
-`SEAMS_CELL`) are getenv at the kernel. The leftover `yodaStruct -c
-conf.yml` path is a script descriptor, not that table.
+`SEAMS_CELL`) are getenv at the kernel.
 
 Docs: `docs/orgmode/` (ox-rst) and `docs/source/` (Shibuya).
 
@@ -198,7 +206,7 @@ pkg-config. The Nix development shell is ``nix develop``.
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
 
 Common tasks
@@ -206,29 +214,31 @@ Common tasks
 
 .. table::
 
-    +---------------------+------------------------------------------------------------------------+
-    | Task                | Command                                                                |
-    +=====================+========================================================================+
-    | Configure and build | ``meson setup bbdir --wrap-mode=nofallback && meson compile -C bbdir`` |
-    +---------------------+------------------------------------------------------------------------+
-    | Full test suite     | ``meson test -C bbdir -v --print-errorlogs``                           |
-    +---------------------+------------------------------------------------------------------------+
-    | Reader tests        | ``meson test -C bbdir -v --suite readers``                             |
-    +---------------------+------------------------------------------------------------------------+
-    | Readers required    | ``meson setup bbdir -Dwith_chemfiles=enabled -Dwith_readcon=enabled``  |
-    +---------------------+------------------------------------------------------------------------+
-    | Changelog preview   | ``towncrier build --draft --version unreleased``                       |
-    +---------------------+------------------------------------------------------------------------+
-    | Version copies      | ``python3 -m cogapp -I ci/version -r @ci/version/files.txt``           |
-    +---------------------+------------------------------------------------------------------------+
-    | Commit check        | ``cog check v2.10.0..HEAD``                                            |
-    +---------------------+------------------------------------------------------------------------+
-    | Org to RST          | ``emacs --batch --load export.el`` from ``docs/``                      |
-    +---------------------+------------------------------------------------------------------------+
-    | HTML docs           | ``sphinx-build -b html docs/source docs/build``                        |
-    +---------------------+------------------------------------------------------------------------+
-    | Upload rockspec     | ``luarocks new_version rockspec X.Y.Z --tag vX.Y.Z``                   |
-    +---------------------+------------------------------------------------------------------------+
+    +---------------------+-----------------------------------------------------------------------+
+    | Task                | Command                                                               |
+    +=====================+=======================================================================+
+    | Configure and build | ``meson setup bbdir && meson compile -C bbdir``                       |
+    +---------------------+-----------------------------------------------------------------------+
+    | Full test suite     | ``meson test -C bbdir -v --print-errorlogs``                          |
+    +---------------------+-----------------------------------------------------------------------+
+    | Example tests       | ``meson test -C bbdir -v --suite examples``                           |
+    +---------------------+-----------------------------------------------------------------------+
+    | Reader tests        | ``meson test -C bbdir -v --suite readers``                            |
+    +---------------------+-----------------------------------------------------------------------+
+    | Readers required    | ``meson setup bbdir -Dwith_chemfiles=enabled -Dwith_readcon=enabled`` |
+    +---------------------+-----------------------------------------------------------------------+
+    | Changelog preview   | ``towncrier build --draft --version unreleased``                      |
+    +---------------------+-----------------------------------------------------------------------+
+    | Version copies      | ``python3 -m cogapp -I ci/version -r @ci/version/files.txt``          |
+    +---------------------+-----------------------------------------------------------------------+
+    | Commit check        | ``cog check v2.10.0..HEAD``                                           |
+    +---------------------+-----------------------------------------------------------------------+
+    | Org to RST          | ``emacs --batch --load export.el`` from ``docs/``                     |
+    +---------------------+-----------------------------------------------------------------------+
+    | HTML docs           | ``sphinx-build -b html docs/source docs/build``                       |
+    +---------------------+-----------------------------------------------------------------------+
+    | Upload rockspec     | ``luarocks new_version rockspec X.Y.Z --tag vX.Y.Z``                  |
+    +---------------------+-----------------------------------------------------------------------+
 
 Documentation
 ~~~~~~~~~~~~~
@@ -275,11 +285,28 @@ the scripts under ``example_lua/library/``. That covers a LAMMPS read,
 RDF, running coordination number, coordination number, the workflow
 helpers, the legacy chain, topology, and the Fennel wrappers.
 
+``dseams_workflow_containers`` passes every list argument once as a Lua
+table and once as container userdata, and requires one answer.
+
 ``dseams_dot2_neumaier``, ``dseams_ozaki_repro`` and ``dseams_repro_repro``
 each launch Lua with a distinct product and sum pair. They check every
 atom of the cubic ice fixture against the expected CHILL+ label.
 For a build that supplies dependencies through pkg-config, check the
 rgsafemath version in the Meson configure log.
+
+Example tests
+~~~~~~~~~~~~~
+
+``example_lua/library/examples.lua`` runs one script of ``example_lua/`` and
+checks what it prints and writes. The answers come from the crystal
+(rings and cages in a unit cell, one cluster with every molecule) or from
+a count that does not call the same function.
+
+.. code:: bash
+
+    meson test -C bbdir -v --suite examples --print-errorlogs
+
+The output of each script is in ``bbdir/runOne/``.
 
 Reader tests
 ~~~~~~~~~~~~
@@ -458,8 +485,8 @@ Python helpers in pydseams). The compiled module is the registration
 surface (``dseams_core``, ``pydseams.yoda``).
 
 YAML plus globals (``readFrameOnlyOne``, ``trajectory``,
-``functionScript``) is the 2020 driver. It is not live. A library
-script never sees those globals unless the host injects them. This
+``functionScript``) is the 2020 driver, which is gone. The scripts under
+``example_lua/`` replace its configurations. This
 tree does not grow a second CLI. ``seams`` is flags and twelve-factor
 knobs, not ``conf.yaml``. The engine CLI now has ``seams cn`` and
 ``seams hbonds --donors``; those commands are not this binary.
@@ -580,9 +607,12 @@ others), and evaluated ``vars.lua`` plus ``functions.lua``. The
 script never called ``require``. It lived inside the driver. The
 process owned the program.
 
-A later rebuild of that driver in this tree kept the same YAML
-schema and the same globals, plus vendored Fennel for ``.fnl``
-scripts. seams-core already owns the engine CLI (``seams``).
+The driver gave a script three things: the trajectory path from the
+YAML file, the C++ functions as globals, and the empty containers that
+some functions fill. A script now names its own trajectory, calls
+``dseams.core``, and passes a table or ``dseams.core.PointCloud.new()``. The
+scripts under ``example_lua/`` replace the YAML configurations that were
+there.
 
 The library
 -----------
@@ -612,7 +642,6 @@ The engine CLI has ``seams cn`` and ``seams hbonds --donors``.
 Those commands are not this binary. This repository does not
 grow a second one.
 
-The 2020 YAML workflow (config plus globals) belongs to ``seams``.
 Run an ordinary file with ``lua`` after setting ``LUA_PATH`` and
 ``LUA_CPATH``, or after ``nix develop``. Hosts that already own
 ``main`` load ``luaopen_dseams_core``; see
@@ -681,7 +710,8 @@ names. It does not get ``dseams.read``. Keep ``dseams.lua`` on
 ``package.path`` unless you call ``dseams.core`` yourself.
 
 Usertypes (``PointCloud``, ``RingUpdater``, ``AffiliationUpdater``)
-register on the Lua state when ``dseams_core`` loads.
+register on the Lua state when ``dseams_core`` loads. The module table
+has them too: ``dseams.core.PointCloud.new()``.
 
 Stock lua
 ---------
@@ -786,9 +816,9 @@ What not to do
 
 - Do not look for a ``yodaStruct`` binary. meson does not emit one.
 
-- Do not inject ``readFrameOnlyOne`` as a global unless you copy
-  the seams-core CLI. Library scripts call names on the table
-  that ``require("dseams")`` returns, or on ``dseams.core``.
+- Do not inject ``readFrameOnlyOne`` as a global. Library scripts
+  call names on the table that ``require("dseams")`` returns, or on
+  ``dseams.core``.
 
 - Do not ``require("dseams_core")`` and expect ``read`` / ``chill_plus``
   / ``cages``. Those helpers stay in Lua.
@@ -837,7 +867,7 @@ Build ``dseams_core.so`` with meson, then set ``LUA_PATH`` and
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     export LUA_PATH="$PWD/lua/?.lua;;"
     export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -960,9 +990,21 @@ Where is the engine CLI?
 ``seams`` in `seams-core <https://github.com/d-SEAMS/seams-core>`_.
 The engine CLI has ``seams cn`` and ``seams hbonds --donors``.
 Those commands are not this binary.
-The 2020 YAML workflow (config plus globals) is gone. Runtime knobs
-are twelve-factor (``SEAMS_CONFIG`` / ``./seams.env``, then the
-environment, then CLI flags).
+Runtime knobs are twelve-factor (``SEAMS_CONFIG`` / ``./seams.env``, then
+the environment, then CLI flags).
+
+Where are the config.yml examples?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The 2020 executable and its YAML configurations are gone. Each directory
+under ``example_lua/`` has a script for the same workflow. Run it with
+``lua`` from the repository root:
+
+.. code:: bash
+
+    lua example_lua/chillPlus/script.lua runOne/
+
+`Lua surface <../reference/lua.rst>`_ lists the scripts.
 
 See Also
 ~~~~~~~~
@@ -998,7 +1040,7 @@ Meson, from the repository root:
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     export LUA_PATH="$PWD/lua/?.lua;;"
     export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -1043,8 +1085,9 @@ Fennel ``require`` falls through to Lua ``package.path``, so
 
 Scripts that mention ``readFrameOnlyOne``, ``functionScript``, or
 ``trajectory`` as a global expect the 2020 driver. Rewrite them to
-``(require :dseams)``. ``example_lua/fennel/script.fnl`` is that older
-shape.
+``(require :dseams)``. ``example_lua/fennel/script.fnl`` counts the rings
+of a crystal, and ``example_lua/fennel_full/script.fnl`` calls most of
+``dseams.core``.
 
 ``lua/dseams.fnl``
 ------------------
@@ -1169,13 +1212,13 @@ the shared module ``dseams_core`` (``src/lua_api.cpp`` and
 is ``dseams_core.so``. The C entry is ``luaopen_dseams_core``.
 
 Meson links the seams-core subproject statically with ``with_tests=false``
-and ``with_cli=false``. It requires rgsafemath by default and reports
-``rgsafemath in seams-core: YES`` for a build with that backend. Building
-the bundled rgsafemath 0.9.0 requires Cargo and Rust 1.89 or newer.
+and ``with_cli=false``. The engine always uses rgsafemath. Building the
+bundled rgsafemath 0.9.0 requires Cargo and Rust 1.89 or newer.
 
 Lua is probed as ``lua-5.4``, ``lua5.4``, ``lua-5.3``, ``lua5.3``, then
 ``lua``, each ``>=5.3,<5.5`` and with a visible ``lua.h``. The wrap
-(``lua-5.4``) is last. ``--wrap-mode=nofallback`` disables that wrap.
+(``lua-5.4``) is last. ``--wrap-mode=nofallback`` disables that wrap and the
+one of rgsafemath, which must then be installed.
 The build writes a ``lua.hpp`` that includes those headers by
 absolute path so sol does not pick a distro 5.5 ``lua.hpp``.
 
@@ -1205,7 +1248,7 @@ From the repository root:
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     export LUA_PATH="$PWD/lua/?.lua;;"
     export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -1220,7 +1263,7 @@ meson install
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback --prefix="$PWD/prefix"
+    meson setup bbdir --prefix="$PWD/prefix"
     meson compile -C bbdir
     meson install -C bbdir
     export LUA_PATH="$PWD/prefix/share/luadseams/lua/?.lua;;"
@@ -1317,10 +1360,9 @@ root with the module on the Lua search path.
 
 The script checks all 4096 CHILL+ labels. Its output includes
 ``nop=4096 cubic=4096 product=dot2 sum=neumaier``. The last two fields
-echo the environment. Check the backend in the module's Meson log.
-Run the script in a separate process with ``SEAMS_PRODUCT=repro`` and
-``SEAMS_SUM=repro`` to select reproducible products and sums. The product
-requires rgsafemath 0.7.0 or newer.
+echo the environment. Run the script in a separate process with
+``SEAMS_PRODUCT=repro`` and ``SEAMS_SUM=repro`` to select reproducible
+products and sums.
 
 Next steps
 ----------
@@ -1372,9 +1414,9 @@ Problem: module 'dseams' not found
     nix develop
 
 ``require("dseams")`` also applies the engine twelve-factor table
-(``SEAMS_CONFIG`` or ``./seams.env``, then the environment). Installed
-Lua/Fennel roots are ``YODA_LUA_PATH`` / ``YODA_FENNEL_PATH``. Those
-keys do not replace ``LUA_PATH`` / ``LUA_CPATH`` for ``require``.
+(``SEAMS_CONFIG`` or ``./seams.env``, then the environment). That table
+has ``YODA_LUA_PATH`` and ``YODA_FENNEL_PATH`` keys, which this library does
+not read. Only ``LUA_PATH`` and ``LUA_CPATH`` tell ``require`` where to look.
 
 Confirm the file exists at that path, then:
 
@@ -1514,8 +1556,9 @@ Problem: readFrameOnlyOne is nil
 
 ****Cause:**** The script expects the 2020 driver globals.
 
-****Solution:**** Rewrite to ``(require :dseams)`` and call
-``dseams.read`` / ``dseams.core.``...
+****Solution:**** Rewrite to ``require("dseams")`` and call ``dseams.read``, or
+``dseams.core.readFrameOnlyOne``. The scripts under ``example_lua/`` are
+the old examples after that rewrite.
 
 Common Error Messages
 ~~~~~~~~~~~~~~~~~~~~~
@@ -1557,7 +1600,7 @@ Include:
 
 - The exact ``LUA_PATH`` and ``LUA_CPATH``
 
-- ``YODA_LUA_PATH`` / ``YODA_FENNEL_PATH`` / ``SEAMS_CONFIG`` if set
+- ``SEAMS_CONFIG`` if set
 
 - The script and the full error
 
@@ -1788,7 +1831,7 @@ From the repository root. ``LUA_PATH`` finds ``lua/dseams.lua``.
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     LUA_PATH="$PWD/lua/?.lua;;" LUA_CPATH="$PWD/bbdir/?.so;;" \
       lua example_lua/library/read.lua
@@ -2015,8 +2058,7 @@ These names form the public surface. Locals in ``lua/dseams.lua``
 (``suffix``, ``opts``) stay private. Callers may drop the option
 table. Defaults match ``lua/dseams.lua``.
 
-The engine CLI injects compiled names as globals. Library scripts
-call those names on ``dseams.core``.
+Call the compiled functions on ``dseams.core``. They are not globals.
 
 Calling conventions
 -------------------
@@ -2024,10 +2066,14 @@ Calling conventions
 PointCloud userdata
 ~~~~~~~~~~~~~~~~~~~
 
-Readers return a ``PointCloud`` userdata. Loading ``dseams_core``
-registers the usertype, so ``PointCloud.new()`` is a global after
-``require``. Workflow scripts pass that scratch object into the
-legacy readers.
+Readers return a ``PointCloud`` userdata. ``dseams.core.PointCloud.new()``
+makes an empty one for a function that fills it, such as
+``clusterAnalysis``, ``getPointCloudAtomsOfOneAtomType`` and the
+``readFrame*`` readers.
+``dseams.core.RingUpdater.new(maxDepth)`` and
+``dseams.core.AffiliationUpdater.new()`` make the incremental ring and
+cage updaters.
+
 PointCloud userdata fields:
 
 ``nop``
@@ -2052,46 +2098,26 @@ PointCloud userdata fields:
 Tables vs userdata
 ~~~~~~~~~~~~~~~~~~
 
-Compiled names that take a neighbour list or a ring list take that
-container **by value**. sol2 builds a C++ ``vector<vector<int>>`` from
-either a nested Lua table or a container userdata already on the
-stack.
+A neighbour list, a ring list or a list of values has one of two
+shapes: a Lua table, or the container userdata that holds a C++
+vector. Both accept ``#`` and ``ipairs``.
 
-``sol::as_nested`` and ``sol::as_table`` wrappers hand back a Lua
-table. A raw bind of a C++ vector hands back container userdata.
-Both shapes accept ``#`` and ``ipairs``.
+Every name on ``dseams.core`` takes both shapes. The list goes in **by value**, so the function never changes the caller's copy.
 
-A C++ reference parameter accepts userdata and treats a fresh
-Lua table as garbage. The nested-table getters below take the
-list by value, so both shapes bind.
+Two functions fill a list for the caller. ``calcRDF`` adds the share of
+each frame to ``rdfValues``, which starts empty. ``clusterAnalysis`` writes
+the neighbour list of the cluster to ``iceNeighbourList``. A table is
+refilled and a container is changed in place. Any other value raises an
+error that names the argument.
 
-``bondNetworkByIndex``
-    neighbour list in; Lua table out.
+Most names hand back a Lua table. ``neighborList`` (the other spelling of
+``neighListO``), ``getPrimitiveRings`` (the other spelling of
+``ringNetwork``), ``averageQ6``, ``shellRingCensus``, ``periodicCentroid`` and
+``indicesOf`` hand back container userdata.
 
-``getPrimitiveRings``
-    neighbour list in; container userdata out.
-
-``prismAnalysis``
-    rings plus nList in; integer out.
-
-``bulkRingNumberAnalysis``
-    ring list plus nList in; writes a histogram.
-
-A Lua table from ``dseams.neighbors`` or ``getHbondNetwork`` feeds
-those names directly. ``neighborList`` userdata binds the same way.
-
-New-style names (``neighListO``, ``ringNetwork``,
-``seededCageAffiliation``, ``getHbondNetwork*``, and the rest on
-``dseams.core``) take a table or userdata and hand back a Lua table.
-``readFrame*``, ``chillPlus_*``, and ``chill_*`` stay userdata in and
-userdata out.
-
-``neighborList`` is the spelling of ``neighListO`` that returns
-container userdata. That spelling takes a cutoff, a ``PointCloud``,
-and a type. Those compiled names skip C++ default arguments on a
-raw bind. Wrapped names spell optionals in Lua (``sol::optional``).
-Names without a Lua wrapper need every argument the bound C++
-signature requires.
+Wrapped names spell optionals in Lua (``sol::optional``). A raw bind
+skips the C++ default arguments. Names without a Lua wrapper need every
+argument the bound C++ signature requires.
 
 ``read(path[, opts])``
 ----------------------
@@ -2376,11 +2402,53 @@ name with ``true``.
 ..
    # proseguard:on proselint.Uncomparables
 
-Worked example: the legacy ring chain
--------------------------------------
+Worked examples: one script for each workflow
+---------------------------------------------
 
-``legacy_chain.lua`` under ``example_lua/library/`` is the
-worked example for the by-value getters. The script reads
+Each directory under ``example_lua/`` has a script for one workflow. A
+script takes the directory for its output files, with the slash at the
+end:
+
+.. code:: bash
+
+    lua example_lua/chillPlus/script.lua runOne/
+
+.. table::
+
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | Script                                            | Workflow                                                                       |
+    +===================================================+================================================================================+
+    | ``iceNanotube/script.lua``                        | prism blocks of an ice nanotube, by the strict criterion and by shape matching |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``bulkPrimitiveRings/script.lua``                 | primitive rings of a structure II clathrate, by size                           |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``bulkTopologicalCriterion/script.lua``           | HC and DDC cages, clusters of cages, and the RMSD from a perfect cage          |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``chillPlus/script.lua``                          | CHILL+ states, the average q6 correction, and the largest ice cluster          |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``monolayer/script.lua``                          | ring coverage and in-plane RDF of monolayer ice                                |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``selection/script.lua``                          | molecules of a slab with the rings that cross it                               |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``structureDesc/script.lua``                      | neighbours, hydrogen bonds and rings of one frame                              |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``full_api/script.lua``                           | most of the names on ``dseams.core``                                           |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``fennel/script.fnl``, ``fennel_full/script.fnl`` | the same library from Fennel                                                   |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+
+``example_lua/library/examples.lua`` runs a script and checks its
+answers. The meson suite is ``examples``:
+
+.. code:: bash
+
+    meson test -C bbdir --suite examples
+
+Worked example: the ring chain
+------------------------------
+
+``legacy_chain.lua`` under ``example_lua/library/`` passes the
+two shapes of a list through one chain. The script reads
 ``input/traj/exampleTraj.lammpstrj`` (oxygen type 2). A neighbour
 table comes from ``dseams.neighbors``, then feeds
 ``getHbondNetwork``, ``bondNetworkByIndex``, ``getPrimitiveRings``, and
@@ -2941,7 +3009,7 @@ Meson. ``LUA_PATH`` finds ``lua/dseams.lua``. ``LUA_CPATH`` finds
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     export LUA_PATH="$PWD/lua/?.lua;;"
     export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -3038,8 +3106,8 @@ tutorial.
     lua /tmp/read-and-classify.lua
 
 The first line is the 250 oxygens, frame 1, and the box
-(40 x 40 x 180 Angstrom, a long z). The ice-nanotube examples in
-``example_lua/iceNanotube/`` use this dump.
+(40 x 40 x 180 Angstrom, a long z). The ice-nanotube example in
+``example_lua/iceNanotube/`` uses this dump.
 
 ``dseams.chill_plus`` builds a 3.5 Angstrom cutoff neighbour list,
 runs ``getCorrelPlus``, and returns ``getIceTypePlusNoPrint``. No file
@@ -3183,7 +3251,7 @@ Import-style globals (``readFrameOnlyOne`` is nil)
 
 Scripts that mention ``readFrameOnlyOne``, ``functionScript``, or
 ``trajectory`` as a global expect the 2020 driver. Rewrite them to
-``require("dseams")``. See
+``require("dseams")``, as the scripts under ``example_lua/`` are. See
 `The library, not a second CLI <../explanation/library-not-cli.rst>`_.
 
 Next Steps

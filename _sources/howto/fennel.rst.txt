@@ -17,7 +17,7 @@ Meson, from the repository root:
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     export LUA_PATH="$PWD/lua/?.lua;;"
     export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -62,8 +62,9 @@ Fennel ``require`` falls through to Lua ``package.path``, so
 
 Scripts that mention ``readFrameOnlyOne``, ``functionScript``, or
 ``trajectory`` as a global expect the 2020 driver. Rewrite them to
-``(require :dseams)``. ``example_lua/fennel/script.fnl`` is that older
-shape.
+``(require :dseams)``. ``example_lua/fennel/script.fnl`` counts the rings
+of a crystal, and ``example_lua/fennel_full/script.fnl`` calls most of
+``dseams.core``.
 
 ``lua/dseams.fnl``
 ------------------
