@@ -10,7 +10,7 @@
       # import dseams_version as v
       # cog.outl(f'      url = "github:d-SEAMS/seams-core/v{v.VERSION}";')
       # ]]]
-      url = "github:d-SEAMS/seams-core/bef0b2d60ecc3c5c5f554481ed810e7a3f8764d9";
+      url = "github:d-SEAMS/seams-core/v2.20.0";
       # [[[end]]]
       flake = false;
     };

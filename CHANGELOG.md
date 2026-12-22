@@ -10,6 +10,55 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [2.20.0] - 2026-12-22
+
+### Added
+
+- The usertypes `PointCloud`, `RingUpdater` and `AffiliationUpdater` are on
+  `dseams.core`: a script makes an empty cloud with
+  `dseams.core.PointCloud.new()`.
+
+### Changed
+
+- Every function on `dseams.core` takes a neighbour list, ring list or value list
+  as a Lua table or as container userdata, and `calcRDF` and `clusterAnalysis`
+  fill either one in place. `chillPlus_cij`, `chillPlus_iceType`, `chill_cij`,
+  `chill_iceType`, `averageQ6`, `modifyChill`, `clusterAnalysis`,
+  `recenterCluster`, `calcRDF`, `writeHistogram`,
+  `bulkTopologicalNetworkCriterion` and the two slice selections raised an error
+  for a table.
+- Meson and Nix use seams-core 2.20.0. Two atoms are neighbours when their
+  nearest images are strictly closer than the cutoff, and a pair within
+  rounding of the cutoff is settled exactly from the stored coordinates. The
+  list no longer depends on the box origin, the atom order or the number of
+  threads. The
+  [engine changelog](https://github.com/d-SEAMS/seams-core/blob/v2.20.0/CHANGELOG.md)
+  lists the corrections to RDF bins, Steinhardt orders, SOAP and ion shells.
+
+### Deprecated
+
+- The Meson option `with_rgsafemath` is deprecated. Every engine has
+  rgsafemath, so `enabled` changes nothing and `disabled` stops the setup.
+
+### Removed
+
+- The source of the `yodaStruct -c conf.yml` driver, which no build compiled,
+  and its YAML configurations under `example_lua/` and `lua_inputs/`. Each
+  directory under `example_lua/` has a `script.lua` or `script.fnl` that runs
+  the same workflow with `require("dseams")`.
+
+### Fixed
+
+- The build commands of the README and the manual leave out
+  `--wrap-mode=nofallback`. With that flag the setup stopped when rgsafemath
+  was not installed.
+- `selectEdgeAtomsInRingsWithinSlice` and
+  `selectAtomsInSliceWithRingEdgeAtoms` select the molecules in the slice and the
+  rings that have an oxygen in it. A selected ring also brought in the rings that
+  share an oxygen with it, and those the next ones, when the shared oxygen came
+  later in the file.
+
+
 ## [2.19.0] - 2026-12-19
 
 ### Changed
