@@ -1246,21 +1246,40 @@ void selectInSingleSlice(Cloud &yCloud, bool clearPreviousSliceSelection,
                               coordHigh);
 }
 
+// A ring is selected when one of its molecules is in the slice. The library
+// marks the molecules of a ring while it is still looking for rings, and goes
+// on to the rings of the molecules it has added. It gets only the rings to
+// select, which leaves it none to go on to.
+static std::vector<std::vector<int>>
+ringsInSlice(std::vector<std::vector<int>> rings, Cloud &oCloud,
+             const std::array<double, 3> &coordLow,
+             const std::array<double, 3> &coordHigh) {
+  gen::moleculesInSingleSlice(oCloud, true, coordLow, coordHigh);
+  std::erase_if(rings, [&](const std::vector<int> &ring) {
+    return std::none_of(ring.begin(), ring.end(), [&](int atom) {
+      return oCloud.pts.at(static_cast<std::size_t>(atom)).inSlice;
+    });
+  });
+  return rings;
+}
+
 void selectEdgeAtomsInRingsWithinSlice(
     std::vector<std::vector<int>> rings, Cloud &oCloud, Cloud &yCloud,
     std::array<double, 3> coordLow, std::array<double, 3> coordHigh,
     bool identicalCloud) {
-  ring::getEdgeMoleculesInRings(rings, oCloud, yCloud, coordLow, coordHigh,
-                                identicalCloud);
+  ring::getEdgeMoleculesInRings(
+      ringsInSlice(std::move(rings), oCloud, coordLow, coordHigh), oCloud,
+      yCloud, coordLow, coordHigh, identicalCloud);
 }
 
 void selectAtomsInSliceWithRingEdgeAtoms(
     std::string path, std::vector<std::vector<int>> rings, Cloud &oCloud,
     Cloud &yCloud, std::array<double, 3> coordLow,
     std::array<double, 3> coordHigh, bool identicalCloud) {
-  ring::printSliceGetEdgeMoleculesInRings(std::move(path), rings, oCloud,
-                                          yCloud, coordLow, coordHigh,
-                                          identicalCloud);
+  ring::printSliceGetEdgeMoleculesInRings(
+      std::move(path),
+      ringsInSlice(std::move(rings), oCloud, coordLow, coordHigh), oCloud,
+      yCloud, coordLow, coordHigh, identicalCloud);
 }
 
 int bulkRingNumberAnalysis(std::string path,
