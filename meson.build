@@ -397,6 +397,32 @@ if lua_exe_found
         workdir: meson.project_source_root(),
         timeout: 120,
     )
+    foreach name : [
+        'bulkPrimitiveRings',
+        'bulkTopologicalCriterion',
+        'chillPlus',
+        'fennel',
+        'fennel_full',
+        'full_api',
+        'iceNanotube',
+        'monolayer',
+        'selection',
+        'structureDesc',
+    ]
+        test(
+            'dseams_example_' + name,
+            lua_exe,
+            args: [
+                meson.project_source_root() / 'example_lua/library/examples.lua',
+                name,
+                example_out / name + '/',
+            ],
+            env: lua_test_env,
+            workdir: meson.project_source_root(),
+            suite: 'examples',
+            timeout: 120,
+        )
+    endforeach
     test(
         'dseams_legacy_chain',
         lua_exe,

@@ -81,7 +81,6 @@ stdenv.mkDerivation {
       ../example_lua
       ../input
       ../templates
-      ../lua_inputs
       ../tools/relocate-linkcell.sh
     ];
   };
