@@ -45,7 +45,7 @@ Meson. ``LUA_PATH`` finds ``lua/dseams.lua``. ``LUA_CPATH`` finds
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     export LUA_PATH="$PWD/lua/?.lua;;"
     export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -142,8 +142,8 @@ tutorial.
     lua /tmp/read-and-classify.lua
 
 The first line is the 250 oxygens, frame 1, and the box
-(40 x 40 x 180 Angstrom, a long z). The ice-nanotube examples in
-``example_lua/iceNanotube/`` use this dump.
+(40 x 40 x 180 Angstrom, a long z). The ice-nanotube example in
+``example_lua/iceNanotube/`` uses this dump.
 
 ``dseams.chill_plus`` builds a 3.5 Angstrom cutoff neighbour list,
 runs ``getCorrelPlus``, and returns ``getIceTypePlusNoPrint``. No file
@@ -287,7 +287,7 @@ Import-style globals (``readFrameOnlyOne`` is nil)
 
 Scripts that mention ``readFrameOnlyOne``, ``functionScript``, or
 ``trajectory`` as a global expect the 2020 driver. Rewrite them to
-``require("dseams")``. See
+``require("dseams")``, as the scripts under ``example_lua/`` are. See
 `The library, not a second CLI <../explanation/library-not-cli.rst>`_.
 
 Next Steps

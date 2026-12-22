@@ -2,6 +2,7 @@
 !/subprojects/*.wrap
 build/
 bbdir/
+/runOne/
 /result
 docs/source/xml/
 *.swp

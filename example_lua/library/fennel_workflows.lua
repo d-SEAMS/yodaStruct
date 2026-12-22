@@ -19,4 +19,12 @@ assert(dseams.domain(
   {table = table, kind = dseams.core.Kind.polar, cutoff = 1.5}
 ).largest == 2)
 
+-- The older module name has the same functions.
+assert(require("yoda") == require("dseams"))
+for name, value in pairs(fennel.dofile("lua/yoda.fnl")) do
+  assert(type(dseams[name]) == type(value), "dseams.fnl has no " .. name)
+end
+
+fennel.dofile("example_lua/library/chill.fnl")
+
 print("dseams_fennel_workflows density=2 pairs=2 domain=2")

@@ -40,6 +40,8 @@
 #include <stdexcept>
 #include <string>
 #include <tuple>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 using luaApi::Cloud;
@@ -196,9 +198,8 @@ int writeDump(const Cloud &yCloud, std::string path, std::string outFile) {
   return sout::writeDump(yCloud, path, outFile);
 }
 
-int writeHistogram(const Cloud &yCloud,
-                   const std::vector<std::vector<int>> &nList,
-                   const std::vector<double> &avgQ6) {
+int writeHistogram(const Cloud &yCloud, std::vector<std::vector<int>> nList,
+                   std::vector<double> avgQ6) {
   return sout::writeHisto(yCloud, nList, avgQ6);
 }
 
@@ -685,6 +686,7 @@ void registerIO(sol::state_view lua, sol::table m) {
       [](const Cloud &c) { return sol::as_table(c.box); }, "boxLow",
       [](const Cloud &c) { return sol::as_table(c.boxLow); }, "iceTypes",
       [](const Cloud &c) { return sol::as_table(iceStateNames(c)); });
+  m["PointCloud"] = lua["PointCloud"];
   m.set_function("readLammpsTrj", readLammpsTrj);
   m.set_function("readLammpsTrjO", readLammpsTrjO);
   m.set_function("readLammpsTrjreduced", readLammpsTrjreduced);
@@ -915,6 +917,7 @@ void registerRings(sol::state_view lua, sol::table m) {
       },
       "lastRecomputedSources", &primitive::RingUpdater::lastRecomputedSources,
       "lastBallsRefreshed", &primitive::RingUpdater::lastBallsRefreshed);
+  m["RingUpdater"] = lua["RingUpdater"];
   // Legacy spelling; by-value so a table or a container userdata both bind
   m.set_function("getPrimitiveRings", ringNetwork);
   // Order-free per-ring cage classification and its exact incremental form
@@ -934,6 +937,7 @@ void registerRings(sol::state_view lua, sol::table m) {
         return out;
       },
       "lastReclassified", &ring::AffiliationUpdater::lastReclassified);
+  m["AffiliationUpdater"] = lua["AffiliationUpdater"];
   // Seeded (hysteresis) affiliation: strict-graph seeds, permissive-graph
   // completion, component-gated acceptance
   m.set_function("seededCageAffiliation", seededCageAffiliation);
@@ -987,38 +991,39 @@ void registerOrder(sol::state_view lua, sol::table m) {
   m.set_function("steinhardtQlVoronoi", steinhardtQlVoronoi);
   m.set_function("voronoiFacetWeights", voronoiFacetWeights);
   m.set_function("voronoiGeometry", voronoiGeometry);
-  // Legacy spellings kept for the bulk example scripts
-  // Mutate in place and return the same Cloud&. conda sol is older
-  // than the vendored header and has no sol::returns_self.
+  // Workflow spellings: they change the cloud and return the same Cloud&.
+  // conda sol is older than the vendored header and has no
+  // sol::returns_self.
   m.set_function("chillPlus_cij",
-                 [](Cloud &c, const std::vector<std::vector<int>> &n,
+                 [](Cloud &c, std::vector<std::vector<int>> n,
                     bool slice) -> Cloud & {
                    chill::getCorrelPlus(c, n, slice);
                    return c;
                  });
   m.set_function("chillPlus_iceType",
-                 [](Cloud &c, const std::vector<std::vector<int>> &n,
+                 [](Cloud &c, std::vector<std::vector<int>> n,
                     std::string path, int first, bool slice,
                     std::string outName) -> Cloud & {
                    chill::getIceTypePlus(c, n, path, first, slice, outName);
                    return c;
                  });
   m.set_function("chill_cij",
-                 [](Cloud &c, const std::vector<std::vector<int>> &n,
+                 [](Cloud &c, std::vector<std::vector<int>> n,
                     bool slice) -> Cloud & {
                    chill::getCorrel(c, n, slice);
                    return c;
                  });
   m.set_function("chill_iceType",
-                 [](Cloud &c, const std::vector<std::vector<int>> &n,
+                 [](Cloud &c, std::vector<std::vector<int>> n,
                     std::string path, int first, bool slice,
                     std::string outName) -> Cloud & {
                    chill::getIceType(c, n, path, first, slice, outName);
                    return c;
                  });
-  m.set_function("averageQ6", chill::getq6);
+  m.set_function("averageQ6", [](Cloud &c, std::vector<std::vector<int>> n,
+                                 bool slice) { return chill::getq6(c, n, slice); });
   m.set_function("modifyChill",
-                 [](Cloud &c, std::vector<double> &q6) -> Cloud & {
+                 [](Cloud &c, std::vector<double> q6) -> Cloud & {
                    chill::reclassifyWater(c, q6);
                    return c;
                  });
@@ -1051,11 +1056,47 @@ int ringAnalysis(std::string path, std::vector<std::vector<int>> rings,
                                    sheetArea, firstFrame);
 }
 
-int calcRDF(std::string path, std::vector<double> &rdfValues,
+namespace {
+
+//! Runs `call` on an argument that it fills. Container userdata is changed
+//! in place. A Lua table is read into a container and refilled from it, so
+//! the caller's variable holds the result in both cases.
+template <typename Container, typename Call>
+int withOutput(const sol::object &argument, const char *name, Call &&call) {
+  if (!argument.is<Container>()) {
+    throw std::invalid_argument(std::string(name) +
+                                " must be a table or a container of numbers");
+  }
+  if (argument.get_type() == sol::type::userdata) {
+    return call(argument.as<Container &>());
+  }
+  auto values = argument.as<Container>();
+  const int status = call(values);
+  auto table = argument.as<sol::table>();
+  const std::size_t previous = table.size();
+  for (std::size_t i = 0; i < values.size(); ++i) {
+    if constexpr (std::is_arithmetic_v<typename Container::value_type>) {
+      table[i + 1] = values[i];
+    } else {
+      table[i + 1] = sol::as_table(std::move(values[i]));
+    }
+  }
+  for (std::size_t i = values.size(); i < previous; ++i) {
+    table[i + 1] = sol::lua_nil;
+  }
+  return status;
+}
+
+} // namespace
+
+int calcRDF(std::string path, const sol::object &rdfValues,
             const Cloud &yCloud, double cutoff, double binwidth, int firstFrame,
             int finalFrame) {
-  return rdf2::rdf2Danalysis_AA(std::move(path), rdfValues, yCloud, cutoff,
-                                binwidth, firstFrame, finalFrame);
+  return withOutput<std::vector<double>>(
+      rdfValues, "rdfValues", [&](std::vector<double> &values) {
+        return rdf2::rdf2Danalysis_AA(std::move(path), values, yCloud, cutoff,
+                                      binwidth, firstFrame, finalFrame);
+      });
 }
 
 sol::table calcRDF3D(sol::this_state ts, const Cloud &yCloud, int typeI,
@@ -1174,16 +1215,19 @@ int prismAnalysis(std::string path, std::vector<std::vector<int>> rings,
 }
 
 int clusterAnalysis(std::string path, Cloud &iceCloud, Cloud &yCloud,
-                    const std::vector<std::vector<int>> &nList,
-                    std::vector<std::vector<int>> &iceNeighbourList,
-                    double cutoff, int firstFrame, std::string bopAnalysis) {
-  return clump::clusterAnalysis(std::move(path), iceCloud, yCloud, nList,
-                                iceNeighbourList, cutoff, firstFrame,
-                                std::move(bopAnalysis));
+                    std::vector<std::vector<int>> nList,
+                    const sol::object &iceNeighbourList, double cutoff,
+                    int firstFrame, std::string bopAnalysis) {
+  return withOutput<std::vector<std::vector<int>>>(
+      iceNeighbourList, "iceNeighbourList",
+      [&](std::vector<std::vector<int>> &rows) {
+        return clump::clusterAnalysis(std::move(path), iceCloud, yCloud, nList,
+                                      rows, cutoff, firstFrame,
+                                      std::move(bopAnalysis));
+      });
 }
 
-int recenterCluster(Cloud &iceCloud,
-                    const std::vector<std::vector<int>> &nList) {
+int recenterCluster(Cloud &iceCloud, std::vector<std::vector<int>> nList) {
   return clump::recenterClusterCloud(iceCloud, nList);
 }
 
@@ -1202,21 +1246,40 @@ void selectInSingleSlice(Cloud &yCloud, bool clearPreviousSliceSelection,
                               coordHigh);
 }
 
+// A ring is selected when one of its molecules is in the slice. The library
+// marks the molecules of a ring while it is still looking for rings, and goes
+// on to the rings of the molecules it has added. It gets only the rings to
+// select, which leaves it none to go on to.
+static std::vector<std::vector<int>>
+ringsInSlice(std::vector<std::vector<int>> rings, Cloud &oCloud,
+             const std::array<double, 3> &coordLow,
+             const std::array<double, 3> &coordHigh) {
+  gen::moleculesInSingleSlice(oCloud, true, coordLow, coordHigh);
+  std::erase_if(rings, [&](const std::vector<int> &ring) {
+    return std::none_of(ring.begin(), ring.end(), [&](int atom) {
+      return oCloud.pts.at(static_cast<std::size_t>(atom)).inSlice;
+    });
+  });
+  return rings;
+}
+
 void selectEdgeAtomsInRingsWithinSlice(
-    const std::vector<std::vector<int>> &rings, Cloud &oCloud, Cloud &yCloud,
+    std::vector<std::vector<int>> rings, Cloud &oCloud, Cloud &yCloud,
     std::array<double, 3> coordLow, std::array<double, 3> coordHigh,
     bool identicalCloud) {
-  ring::getEdgeMoleculesInRings(rings, oCloud, yCloud, coordLow, coordHigh,
-                                identicalCloud);
+  ring::getEdgeMoleculesInRings(
+      ringsInSlice(std::move(rings), oCloud, coordLow, coordHigh), oCloud,
+      yCloud, coordLow, coordHigh, identicalCloud);
 }
 
 void selectAtomsInSliceWithRingEdgeAtoms(
-    std::string path, const std::vector<std::vector<int>> &rings, Cloud &oCloud,
+    std::string path, std::vector<std::vector<int>> rings, Cloud &oCloud,
     Cloud &yCloud, std::array<double, 3> coordLow,
     std::array<double, 3> coordHigh, bool identicalCloud) {
-  ring::printSliceGetEdgeMoleculesInRings(std::move(path), rings, oCloud,
-                                          yCloud, coordLow, coordHigh,
-                                          identicalCloud);
+  ring::printSliceGetEdgeMoleculesInRings(
+      std::move(path),
+      ringsInSlice(std::move(rings), oCloud, coordLow, coordHigh), oCloud,
+      yCloud, coordLow, coordHigh, identicalCloud);
 }
 
 int bulkRingNumberAnalysis(std::string path,
@@ -1228,8 +1291,8 @@ int bulkRingNumberAnalysis(std::string path,
 }
 
 int bulkTopologicalNetworkCriterion(std::string path,
-                                    const std::vector<std::vector<int>> &rings,
-                                    const std::vector<std::vector<int>> &nList,
+                                    std::vector<std::vector<int>> rings,
+                                    std::vector<std::vector<int>> nList,
                                     Cloud &yCloud, int firstFrame,
                                     bool onlyTetrahedral) {
   return ring::topoBulkAnalysis(std::move(path), rings, nList, yCloud,

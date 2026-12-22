@@ -32,7 +32,7 @@ Meson. ~LUA_PATH~ finds ~lua/dseams.lua~. ~LUA_CPATH~ finds
 ~dseams_core.so~.
 
 #+begin_src bash
-meson setup bbdir --wrap-mode=nofallback
+meson setup bbdir
 meson compile -C bbdir
 export LUA_PATH="$PWD/lua/?.lua;;"
 export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -128,8 +128,8 @@ lua /tmp/read-and-classify.lua
 #+end_src
 
 The first line is the 250 oxygens, frame 1, and the box
-(40 x 40 x 180 Angstrom, a long z). The ice-nanotube examples in
-~example_lua/iceNanotube/~ use this dump.
+(40 x 40 x 180 Angstrom, a long z). The ice-nanotube example in
+~example_lua/iceNanotube/~ uses this dump.
 
 ~dseams.chill_plus~ builds a 3.5 Angstrom cutoff neighbour list,
 runs ~getCorrelPlus~, and returns ~getIceTypePlusNoPrint~. No file
@@ -257,7 +257,7 @@ contain an accepted hexagonal cage or double-diamond cage.
 
 Scripts that mention ~readFrameOnlyOne~, ~functionScript~, or
 ~trajectory~ as a global expect the 2020 driver. Rewrite them to
-~require("dseams")~. See
+~require("dseams")~, as the scripts under ~example_lua/~ are. See
 [[file:../explanation/library-not-cli.org][The library, not a second CLI]].
 
 * Next Steps

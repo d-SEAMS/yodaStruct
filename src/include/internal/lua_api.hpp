@@ -20,11 +20,14 @@
 /** @file lua_api.hpp
  *  @brief Lua names on `dseams.core`, documented for Doxygen.
  *
- *  Each function here is registered by `luaApi::registerAll`. Names
- *  that take a neighbour list or a ring list take that container by
- *  value, so a Lua table of tables and a container userdata both
- *  bind. `sol::as_nested` / `sol::as_table` wrappers return Lua
- *  tables. A raw bind of a C++ vector returns container userdata.
+ *  Each function here is registered by `luaApi::registerAll`. A
+ *  neighbour list, ring list or value list is taken by value, so a Lua
+ *  table and a container userdata both bind. The two arguments that a
+ *  function fills, `rdfValues` and `iceNeighbourList`, are a
+ *  `sol::object` for the same reason: a table is refilled and a
+ *  container is changed in place. `sol::as_nested` / `sol::as_table`
+ *  wrappers return Lua tables. A raw bind of a C++ vector returns
+ *  container userdata.
  */
 
 namespace luaApi {
@@ -82,10 +85,10 @@ Cloud readCon(std::string filename, int targetFrame);
 /** Write a LAMMPS dump. */
 int writeDump(const Cloud &yCloud, std::string path, std::string outFile);
 
-/** Write `cij` / `q6` / `q3` columns. */
-int writeHistogram(const Cloud &yCloud,
-                   const std::vector<std::vector<int>> &nList,
-                   const std::vector<double> &avgQ6);
+/** Append `cij.txt`, `q3.txt` and `q6.txt` in the working directory, for the
+ *  atoms of LAMMPS type 1. */
+int writeHistogram(const Cloud &yCloud, std::vector<std::vector<int>> nList,
+                   std::vector<double> avgQ6);
 
 /** @} */
 
@@ -290,8 +293,10 @@ int ringAnalysis(std::string path, std::vector<std::vector<int>> rings,
                  std::vector<std::vector<int>> nList, Cloud &yCloud,
                  int maxDepth, double sheetArea, int firstFrame);
 
-/** Quasi-2D RDF, same species. Accumulates into `rdfValues`. */
-int calcRDF(std::string path, std::vector<double> &rdfValues,
+/** Quasi-2D RDF, same species. Each frame adds its share of the mean over
+ *  `firstFrame` to `finalFrame` to `rdfValues`, a table or container
+ *  that starts empty. The last frame writes `topoMonolayer/rdf.dat`. */
+int calcRDF(std::string path, const sol::object &rdfValues,
             const Cloud &yCloud, double cutoff, double binwidth, int firstFrame,
             int finalFrame);
 
@@ -333,16 +338,16 @@ int prismAnalysis(std::string path, std::vector<std::vector<int>> rings,
                   int maxDepth, int atomID, int firstFrame, int currentFrame,
                   bool doShapeMatching);
 
-/** Largest ice cluster into `iceCloud`. `bopAnalysis` is `"q6"` or `"chill"`.
- */
+/** Largest ice cluster into `iceCloud`, and its neighbour list by index into
+ *  `iceNeighbourList`, a table or container. `bopAnalysis` is `"q6"` or
+ *  `"chill"`. */
 int clusterAnalysis(std::string path, Cloud &iceCloud, Cloud &yCloud,
-                    const std::vector<std::vector<int>> &nList,
-                    std::vector<std::vector<int>> &iceNeighbourList,
-                    double cutoff, int firstFrame, std::string bopAnalysis);
+                    std::vector<std::vector<int>> nList,
+                    const sol::object &iceNeighbourList, double cutoff,
+                    int firstFrame, std::string bopAnalysis);
 
 /** Recenter the largest-cluster cloud. */
-int recenterCluster(Cloud &iceCloud,
-                    const std::vector<std::vector<int>> &nList);
+int recenterCluster(Cloud &iceCloud, std::vector<std::vector<int>> nList);
 
 /** Copy one atom type into `outCloud`. */
 Cloud getPointCloudAtomsOfOneAtomType(Cloud &yCloud, Cloud &outCloud,
@@ -357,18 +362,17 @@ void selectInSingleSlice(Cloud &yCloud, bool clearPreviousSliceSelection,
 
 /** Rings that touch the slice keep every member. */
 void selectEdgeAtomsInRingsWithinSlice(
-    const std::vector<std::vector<int>> &rings, Cloud &oCloud, Cloud &yCloud,
+    std::vector<std::vector<int>> rings, Cloud &oCloud, Cloud &yCloud,
     std::array<double, 3> coordLow, std::array<double, 3> coordHigh,
     bool identicalCloud);
 
-/** Same selection, then write molecule IDs and a LAMMPS data file. */
+/** Same selection, then write the molecule IDs and a LAMMPS dump. */
 void selectAtomsInSliceWithRingEdgeAtoms(
-    std::string path, const std::vector<std::vector<int>> &rings, Cloud &oCloud,
+    std::string path, std::vector<std::vector<int>> rings, Cloud &oCloud,
     Cloud &yCloud, std::array<double, 3> coordLow,
     std::array<double, 3> coordHigh, bool identicalCloud);
 
-/** Bulk ring-number histogram, every size up to `maxDepth`.
- *  `rings` and `nList` bind by value (Lua table or userdata). */
+/** Bulk ring-number histogram, every size up to `maxDepth`. */
 int bulkRingNumberAnalysis(std::string path,
                            std::vector<std::vector<int>> rings,
                            std::vector<std::vector<int>> nList,
@@ -376,8 +380,8 @@ int bulkRingNumberAnalysis(std::string path,
 
 /** Bulk DDC/HC topological network criterion. */
 int bulkTopologicalNetworkCriterion(std::string path,
-                                    const std::vector<std::vector<int>> &rings,
-                                    const std::vector<std::vector<int>> &nList,
+                                    std::vector<std::vector<int>> rings,
+                                    std::vector<std::vector<int>> nList,
                                     Cloud &yCloud, int firstFrame,
                                     bool onlyTetrahedral);
 
@@ -393,23 +397,21 @@ int bulkTopoUnitMatching(std::string path, std::vector<std::vector<int>> rings,
 /** @name Usertypes
  *  @{
  *
- *  `PointCloud`: `nop`, `currentFrame`, `box()`, `boxLow()`, `iceTypes()`.
- *  `RingUpdater(maxDepth)`: `update(nList)`, `lastRecomputedSources`,
+ *  `PointCloud.new()`: `nop`, `currentFrame`, `box()`, `boxLow()`,
+ *  `iceTypes()`.
+ *  `RingUpdater.new(maxDepth)`: `update(nList)`, `lastRecomputedSources`,
  *  `lastBallsRefreshed`.
- *  `AffiliationUpdater`: `update(rings, nList)` returns `{hc = hc, ddc = ddc}`,
- *  `lastReclassified`.
+ *  `AffiliationUpdater.new()`: `update(rings, nList)` returns
+ *  `{hc = hc, ddc = ddc}`, `lastReclassified`.
  *  @}
  */
 
-/** @name Legacy workflow names
+/** @name Workflow names
  *  @{
  *
- *  Spellings used by the workflow scripts under `example_lua/`.
- *  Nested-table arguments bind by value: `bondNetworkByIndex`,
- *  `getPrimitiveRings`, `prismAnalysis`, and
- *  `bulkRingNumberAnalysis` accept a Lua table or a container
- *  userdata. The worked example is
- *  `example_lua/library/legacy_chain.lua`.
+ *  Spellings used by the workflow scripts under `example_lua/`, which take
+ *  tables and container userdata as every other name does
+ *  (`example_lua/library/workflow_containers.lua` compares the two).
  *
  *  Readers: `readFrameOnlyOne`, `readFrameOnlyOneAllAtoms`, `readFrame`.
  *  Neighbours: `neighborList`, `bondNetworkByIndex`, `getPrimitiveRings`.

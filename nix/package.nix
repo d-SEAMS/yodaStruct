@@ -81,7 +81,6 @@ stdenv.mkDerivation {
       ../example_lua
       ../input
       ../templates
-      ../lua_inputs
       ../tools/relocate-linkcell.sh
     ];
   };
@@ -106,7 +105,6 @@ stdenv.mkDerivation {
   ++ lib.optionals stdenv.cc.isClang [ llvmPackages.openmp ];
 
   mesonAutoFeatures = "disabled";
-  mesonFlags = [ (lib.mesonEnable "with_rgsafemath" true) ];
 
   preConfigure = ''
     export DSEAMS_SOURCE_DIR="$PWD"

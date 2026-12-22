@@ -112,8 +112,7 @@ These names form the public surface. Locals in ``lua/dseams.lua``
 (``suffix``, ``opts``) stay private. Callers may drop the option
 table. Defaults match ``lua/dseams.lua``.
 
-The engine CLI injects compiled names as globals. Library scripts
-call those names on ``dseams.core``.
+Call the compiled functions on ``dseams.core``. They are not globals.
 
 Calling conventions
 -------------------
@@ -121,10 +120,14 @@ Calling conventions
 PointCloud userdata
 ~~~~~~~~~~~~~~~~~~~
 
-Readers return a ``PointCloud`` userdata. Loading ``dseams_core``
-registers the usertype, so ``PointCloud.new()`` is a global after
-``require``. Workflow scripts pass that scratch object into the
-legacy readers.
+Readers return a ``PointCloud`` userdata. ``dseams.core.PointCloud.new()``
+makes an empty one for a function that fills it, such as
+``clusterAnalysis``, ``getPointCloudAtomsOfOneAtomType`` and the
+``readFrame*`` readers.
+``dseams.core.RingUpdater.new(maxDepth)`` and
+``dseams.core.AffiliationUpdater.new()`` make the incremental ring and
+cage updaters.
+
 PointCloud userdata fields:
 
 ``nop``
@@ -149,46 +152,26 @@ PointCloud userdata fields:
 Tables vs userdata
 ~~~~~~~~~~~~~~~~~~
 
-Compiled names that take a neighbour list or a ring list take that
-container **by value**. sol2 builds a C++ ``vector<vector<int>>`` from
-either a nested Lua table or a container userdata already on the
-stack.
+A neighbour list, a ring list or a list of values has one of two
+shapes: a Lua table, or the container userdata that holds a C++
+vector. Both accept ``#`` and ``ipairs``.
 
-``sol::as_nested`` and ``sol::as_table`` wrappers hand back a Lua
-table. A raw bind of a C++ vector hands back container userdata.
-Both shapes accept ``#`` and ``ipairs``.
+Every name on ``dseams.core`` takes both shapes. The list goes in **by value**, so the function never changes the caller's copy.
 
-A C++ reference parameter accepts userdata and treats a fresh
-Lua table as garbage. The nested-table getters below take the
-list by value, so both shapes bind.
+Two functions fill a list for the caller. ``calcRDF`` adds the share of
+each frame to ``rdfValues``, which starts empty. ``clusterAnalysis`` writes
+the neighbour list of the cluster to ``iceNeighbourList``. A table is
+refilled and a container is changed in place. Any other value raises an
+error that names the argument.
 
-``bondNetworkByIndex``
-    neighbour list in; Lua table out.
+Most names hand back a Lua table. ``neighborList`` (the other spelling of
+``neighListO``), ``getPrimitiveRings`` (the other spelling of
+``ringNetwork``), ``averageQ6``, ``shellRingCensus``, ``periodicCentroid`` and
+``indicesOf`` hand back container userdata.
 
-``getPrimitiveRings``
-    neighbour list in; container userdata out.
-
-``prismAnalysis``
-    rings plus nList in; integer out.
-
-``bulkRingNumberAnalysis``
-    ring list plus nList in; writes a histogram.
-
-A Lua table from ``dseams.neighbors`` or ``getHbondNetwork`` feeds
-those names directly. ``neighborList`` userdata binds the same way.
-
-New-style names (``neighListO``, ``ringNetwork``,
-``seededCageAffiliation``, ``getHbondNetwork*``, and the rest on
-``dseams.core``) take a table or userdata and hand back a Lua table.
-``readFrame*``, ``chillPlus_*``, and ``chill_*`` stay userdata in and
-userdata out.
-
-``neighborList`` is the spelling of ``neighListO`` that returns
-container userdata. That spelling takes a cutoff, a ``PointCloud``,
-and a type. Those compiled names skip C++ default arguments on a
-raw bind. Wrapped names spell optionals in Lua (``sol::optional``).
-Names without a Lua wrapper need every argument the bound C++
-signature requires.
+Wrapped names spell optionals in Lua (``sol::optional``). A raw bind
+skips the C++ default arguments. Names without a Lua wrapper need every
+argument the bound C++ signature requires.
 
 ``read(path[, opts])``
 ----------------------
@@ -473,11 +456,53 @@ name with ``true``.
 ..
    # proseguard:on proselint.Uncomparables
 
-Worked example: the legacy ring chain
--------------------------------------
+Worked examples: one script for each workflow
+---------------------------------------------
 
-``legacy_chain.lua`` under ``example_lua/library/`` is the
-worked example for the by-value getters. The script reads
+Each directory under ``example_lua/`` has a script for one workflow. A
+script takes the directory for its output files, with the slash at the
+end:
+
+.. code:: bash
+
+    lua example_lua/chillPlus/script.lua runOne/
+
+.. table::
+
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | Script                                            | Workflow                                                                       |
+    +===================================================+================================================================================+
+    | ``iceNanotube/script.lua``                        | prism blocks of an ice nanotube, by the strict criterion and by shape matching |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``bulkPrimitiveRings/script.lua``                 | primitive rings of a structure II clathrate, by size                           |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``bulkTopologicalCriterion/script.lua``           | HC and DDC cages, clusters of cages, and the RMSD from a perfect cage          |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``chillPlus/script.lua``                          | CHILL+ states, the average q6 correction, and the largest ice cluster          |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``monolayer/script.lua``                          | ring coverage and in-plane RDF of monolayer ice                                |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``selection/script.lua``                          | molecules of a slab with the rings that cross it                               |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``structureDesc/script.lua``                      | neighbours, hydrogen bonds and rings of one frame                              |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``full_api/script.lua``                           | most of the names on ``dseams.core``                                           |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+    | ``fennel/script.fnl``, ``fennel_full/script.fnl`` | the same library from Fennel                                                   |
+    +---------------------------------------------------+--------------------------------------------------------------------------------+
+
+``example_lua/library/examples.lua`` runs a script and checks its
+answers. The meson suite is ``examples``:
+
+.. code:: bash
+
+    meson test -C bbdir --suite examples
+
+Worked example: the ring chain
+------------------------------
+
+``legacy_chain.lua`` under ``example_lua/library/`` passes the
+two shapes of a list through one chain. The script reads
 ``input/traj/exampleTraj.lammpstrj`` (oxygen type 2). A neighbour
 table comes from ``dseams.neighbors``, then feeds
 ``getHbondNetwork``, ``bondNetworkByIndex``, ``getPrimitiveRings``, and

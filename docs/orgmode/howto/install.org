@@ -21,13 +21,13 @@ the shared module ~dseams_core~ (~src/lua_api.cpp~ and
 is ~dseams_core.so~. The C entry is ~luaopen_dseams_core~.
 
 Meson links the seams-core subproject statically with ~with_tests=false~
-and ~with_cli=false~. It requires rgsafemath by default and reports
-~rgsafemath in seams-core: YES~ for a build with that backend. Building
-the bundled rgsafemath 0.9.0 requires Cargo and Rust 1.89 or newer.
+and ~with_cli=false~. The engine always uses rgsafemath. Building the
+bundled rgsafemath 0.9.0 requires Cargo and Rust 1.89 or newer.
 
 Lua is probed as ~lua-5.4~, ~lua5.4~, ~lua-5.3~, ~lua5.3~, then
 ~lua~, each ~>=5.3,<5.5~ and with a visible ~lua.h~. The wrap
-(~lua-5.4~) is last. ~--wrap-mode=nofallback~ disables that wrap.
+(~lua-5.4~) is last. ~--wrap-mode=nofallback~ disables that wrap and the
+one of rgsafemath, which must then be installed.
 The build writes a ~lua.hpp~ that includes those headers by
 absolute path so sol does not pick a distro 5.5 ~lua.hpp~.
 
@@ -49,7 +49,7 @@ tree.
 From the repository root:
 
 #+begin_src bash
-meson setup bbdir --wrap-mode=nofallback
+meson setup bbdir
 meson compile -C bbdir
 export LUA_PATH="$PWD/lua/?.lua;;"
 export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -63,7 +63,7 @@ same way and runs ~example_lua/library/read.lua~ with
 * meson install
 
 #+begin_src bash
-meson setup bbdir --wrap-mode=nofallback --prefix="$PWD/prefix"
+meson setup bbdir --prefix="$PWD/prefix"
 meson compile -C bbdir
 meson install -C bbdir
 export LUA_PATH="$PWD/prefix/share/luadseams/lua/?.lua;;"
@@ -154,10 +154,9 @@ SEAMS_PRODUCT=dot2 SEAMS_SUM=neumaier lua example_lua/library/determinism.lua
 
 The script checks all 4096 CHILL+ labels. Its output includes
 ~nop=4096 cubic=4096 product=dot2 sum=neumaier~. The last two fields
-echo the environment. Check the backend in the module's Meson log.
-Run the script in a separate process with ~SEAMS_PRODUCT=repro~ and
-~SEAMS_SUM=repro~ to select reproducible products and sums. The product
-requires rgsafemath 0.7.0 or newer.
+echo the environment. Run the script in a separate process with
+~SEAMS_PRODUCT=repro~ and ~SEAMS_SUM=repro~ to select reproducible
+products and sums.
 
 * Next steps
 
