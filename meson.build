@@ -384,6 +384,19 @@ if lua_exe_found
         workdir: meson.project_source_root(),
         timeout: 120,
     )
+    # The library takes an output directory with the slash at the end.
+    example_out = meson.current_build_dir() / 'runOne'
+    test(
+        'dseams_workflow_containers',
+        lua_exe,
+        args: [
+            meson.project_source_root() / 'example_lua/library/workflow_containers.lua',
+            example_out / 'workflow_containers/',
+        ],
+        env: lua_test_env,
+        workdir: meson.project_source_root(),
+        timeout: 120,
+    )
     test(
         'dseams_legacy_chain',
         lua_exe,
