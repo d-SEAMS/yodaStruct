@@ -14,7 +14,7 @@ option(
     'with_rgsafemath',
     type: 'feature',
     value: 'enabled',
-    description: 'Require rgsafemath in seams-core. auto follows the engine.',
+    description: 'Deprecated: every engine has rgsafemath; disabled is an error',
 )
 option(
     'lua_version',

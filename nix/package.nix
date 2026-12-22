@@ -106,7 +106,6 @@ stdenv.mkDerivation {
   ++ lib.optionals stdenv.cc.isClang [ llvmPackages.openmp ];
 
   mesonAutoFeatures = "disabled";
-  mesonFlags = [ (lib.mesonEnable "with_rgsafemath" true) ];
 
   preConfigure = ''
     export DSEAMS_SOURCE_DIR="$PWD"
