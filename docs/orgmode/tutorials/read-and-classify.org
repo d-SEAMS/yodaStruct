@@ -32,7 +32,7 @@ Meson. ~LUA_PATH~ finds ~lua/dseams.lua~. ~LUA_CPATH~ finds
 ~dseams_core.so~.
 
 #+begin_src bash
-meson setup bbdir --wrap-mode=nofallback
+meson setup bbdir
 meson compile -C bbdir
 export LUA_PATH="$PWD/lua/?.lua;;"
 export LUA_CPATH="$PWD/bbdir/?.so;;"

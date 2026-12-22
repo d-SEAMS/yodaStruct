@@ -29,7 +29,7 @@ Build ``dseams_core.so`` with meson, then set ``LUA_PATH`` and
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     export LUA_PATH="$PWD/lua/?.lua;;"
     export LUA_CPATH="$PWD/bbdir/?.so;;"

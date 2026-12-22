@@ -31,7 +31,8 @@ bundled rgsafemath 0.9.0 requires Cargo and Rust 1.89 or newer.
 
 Lua is probed as ``lua-5.4``, ``lua5.4``, ``lua-5.3``, ``lua5.3``, then
 ``lua``, each ``>=5.3,<5.5`` and with a visible ``lua.h``. The wrap
-(``lua-5.4``) is last. ``--wrap-mode=nofallback`` disables that wrap.
+(``lua-5.4``) is last. ``--wrap-mode=nofallback`` disables that wrap and the
+one of rgsafemath, which must then be installed.
 The build writes a ``lua.hpp`` that includes those headers by
 absolute path so sol does not pick a distro 5.5 ``lua.hpp``.
 
@@ -61,7 +62,7 @@ From the repository root:
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback
+    meson setup bbdir
     meson compile -C bbdir
     export LUA_PATH="$PWD/lua/?.lua;;"
     export LUA_CPATH="$PWD/bbdir/?.so;;"
@@ -76,7 +77,7 @@ meson install
 
 .. code:: bash
 
-    meson setup bbdir --wrap-mode=nofallback --prefix="$PWD/prefix"
+    meson setup bbdir --prefix="$PWD/prefix"
     meson compile -C bbdir
     meson install -C bbdir
     export LUA_PATH="$PWD/prefix/share/luadseams/lua/?.lua;;"

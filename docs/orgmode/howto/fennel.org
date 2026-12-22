@@ -12,7 +12,7 @@ You want lisp syntax on the same library a Lua script loads with
 Meson, from the repository root:
 
 #+begin_src bash
-meson setup bbdir --wrap-mode=nofallback
+meson setup bbdir
 meson compile -C bbdir
 export LUA_PATH="$PWD/lua/?.lua;;"
 export LUA_CPATH="$PWD/bbdir/?.so;;"

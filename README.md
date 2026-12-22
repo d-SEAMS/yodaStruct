@@ -45,7 +45,7 @@ with kebab-case names.
 Build:
 
 ```bash
-meson setup bbdir --wrap-mode=nofallback
+meson setup bbdir
 meson compile -C bbdir
 LUA_PATH="$PWD/lua/?.lua;;" LUA_CPATH="$PWD/bbdir/?.so;;" \
   lua example_lua/library/read.lua
