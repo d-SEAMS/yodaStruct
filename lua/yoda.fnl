@@ -1,5 +1,5 @@
 ;; Fennel-facing names for the same helpers as lua/yoda.lua.
-;; (local yoda (require :yoda-fnl)) after the CLI has registered the C++ surface.
+;; (local yoda (fennel.dofile "lua/yoda.fnl"))
 
 (local impl (require :yoda))
 

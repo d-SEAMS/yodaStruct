@@ -4,9 +4,10 @@
 
 ## Layout
 
-- `src/lua_api.cpp`, `src/luaopen.cpp`, `src/main.cpp`: sol2 bindings exporting `dseams_core` and the standalone runner.
+- `src/lua_api.cpp`, `src/luaopen.cpp`: sol2 bindings exporting `dseams_core`.
 - `lua/dseams.lua`: high-level Lua API (`require("dseams")`).
 - `lua/dseams.fnl`: high-level Fennel API (`(require :dseams.fnl)`), keeping full parity with `lua/dseams.lua`.
+- `example_lua/*/script.lua`, `example_lua/*/script.fnl`: one script per workflow. `example_lua/library/examples.lua` runs each and checks its answers (Meson suite `examples`).
 - `example_lua/library/`: runnable Lua and Fennel verification scripts exercised by Meson tests.
 - `docs/orgmode/`: authoritative Org documentation sources exported to `docs/source/` via `docs/export.el`.
 - `tools/seo.py`, `tools/validate_seo.py`: post-build SEO metadata, `robots.txt`, `llms.txt`, and `llms-full.txt` generator and validator.

@@ -152,9 +152,21 @@ Where is the engine CLI?
 ``seams`` in `seams-core <https://github.com/d-SEAMS/seams-core>`_.
 The engine CLI has ``seams cn`` and ``seams hbonds --donors``.
 Those commands are not this binary.
-The 2020 YAML workflow (config plus globals) is gone. Runtime knobs
-are twelve-factor (``SEAMS_CONFIG`` / ``./seams.env``, then the
-environment, then CLI flags).
+Runtime knobs are twelve-factor (``SEAMS_CONFIG`` / ``./seams.env``, then
+the environment, then CLI flags).
+
+Where are the config.yml examples?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The 2020 executable and its YAML configurations are gone. Each directory
+under ``example_lua/`` has a script for the same workflow. Run it with
+``lua`` from the repository root:
+
+.. code:: bash
+
+    lua example_lua/chillPlus/script.lua runOne/
+
+`Lua surface <../reference/lua.rst>`_ lists the scripts.
 
 See Also
 ~~~~~~~~

@@ -56,9 +56,12 @@ others), and evaluated ~vars.lua~ plus ~functions.lua~. The
 script never called ~require~. It lived inside the driver. The
 process owned the program.
 
-A later rebuild of that driver in this tree kept the same YAML
-schema and the same globals, plus vendored Fennel for ~.fnl~
-scripts. seams-core already owns the engine CLI (~seams~).
+The driver gave a script three things: the trajectory path from the
+YAML file, the C++ functions as globals, and the empty containers that
+some functions fill. A script now names its own trajectory, calls
+~dseams.core~, and passes a table or ~dseams.core.PointCloud.new()~. The
+scripts under ~example_lua/~ replace the YAML configurations that were
+there.
 
 * The library
 
@@ -86,7 +89,6 @@ The engine CLI has ~seams cn~ and ~seams hbonds --donors~.
 Those commands are not this binary. This repository does not
 grow a second one.
 
-The 2020 YAML workflow (config plus globals) belongs to ~seams~.
 Run an ordinary file with ~lua~ after setting ~LUA_PATH~ and
 ~LUA_CPATH~, or after ~nix develop~. Hosts that already own
 ~main~ load ~luaopen_dseams_core~; see

@@ -30,6 +30,8 @@ Common tasks
     +---------------------+------------------------------------------------------------------------+
     | Full test suite     | ``meson test -C bbdir -v --print-errorlogs``                           |
     +---------------------+------------------------------------------------------------------------+
+    | Example tests       | ``meson test -C bbdir -v --suite examples``                            |
+    +---------------------+------------------------------------------------------------------------+
     | Reader tests        | ``meson test -C bbdir -v --suite readers``                             |
     +---------------------+------------------------------------------------------------------------+
     | Readers required    | ``meson setup bbdir -Dwith_chemfiles=enabled -Dwith_readcon=enabled``  |

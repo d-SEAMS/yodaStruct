@@ -28,7 +28,8 @@ names. It does not get ``dseams.read``. Keep ``dseams.lua`` on
 ``package.path`` unless you call ``dseams.core`` yourself.
 
 Usertypes (``PointCloud``, ``RingUpdater``, ``AffiliationUpdater``)
-register on the Lua state when ``dseams_core`` loads.
+register on the Lua state when ``dseams_core`` loads. The module table
+has them too: ``dseams.core.PointCloud.new()``.
 
 Stock lua
 ---------
@@ -133,9 +134,9 @@ What not to do
 
 - Do not look for a ``yodaStruct`` binary. meson does not emit one.
 
-- Do not inject ``readFrameOnlyOne`` as a global unless you copy
-  the seams-core CLI. Library scripts call names on the table
-  that ``require("dseams")`` returns, or on ``dseams.core``.
+- Do not inject ``readFrameOnlyOne`` as a global. Library scripts
+  call names on the table that ``require("dseams")`` returns, or on
+  ``dseams.core``.
 
 - Do not ``require("dseams_core")`` and expect ``read`` / ``chill_plus``
   / ``cages``. Those helpers stay in Lua.
