@@ -4,7 +4,7 @@ name = "yodaStruct"
 # import dseams_version as v
 # cog.outl('version = "%s"' % v.VERSION)
 # ]]]
-version = "2.20.0"
+version = "2.20.1"
 # [[[end]]]
 directory = "changelog.d"
 filename = "CHANGELOG.md"

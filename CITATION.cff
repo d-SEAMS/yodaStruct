@@ -6,7 +6,7 @@ type: software
 # import dseams_version as v
 # cog.outl('version: "%s"' % v.VERSION)
 # ]]]
-version: "2.20.0"
+version: "2.20.1"
 # [[[end]]]
 # [[[cog
 # import os
@@ -23,7 +23,7 @@ version: "2.20.0"
 #     ).group(1)
 # cog.outl('date-released: "%s"' % released)
 # ]]]
-date-released: "2026-12-22"
+date-released: "2026-12-23"
 # [[[end]]]
 license: MIT
 repository-code: "https://github.com/d-SEAMS/yodaStruct"
